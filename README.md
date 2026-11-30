@@ -48,7 +48,7 @@ The following are **planned analytical questions**. They have not been answered 
 | # | Team Member |
 |---:|---|
 | 1 | Eslam Mohamed Saleh |
-| 2 | Abdelrahman Nasser Gouda |
+| 2 | Abdulrhman Nasser Goda |
 | 3 | Basmala Amir |
 | 4 | Mohamed Ashraf |
 | 5 | Habiba Khaled |
@@ -81,7 +81,7 @@ No approved task assignments or responsibility plan were found in the existing r
 | Team Member | Proposed Workstream | Assignment Status |
 |---|---|---|
 | Eslam Mohamed Saleh | Project coordination and business understanding | Proposed — pending team approval |
-| Abdelrahman Nasser Gouda | Dataset review, data quality assessment, and data preparation | Proposed — pending team approval |
+| Abdulrhman Nasser Goda | Dataset review, data quality assessment, and data preparation | Proposed — pending team approval |
 | Basmala Amir | Exploratory data analysis and lead-funnel analysis | Proposed — pending team approval |
 | Mohamed Ashraf | Data modeling, KPI definitions, and DAX measures | Proposed — pending team approval |
 | Habiba Khaled | Power BI dashboard development and visual design | Proposed — pending team approval |
