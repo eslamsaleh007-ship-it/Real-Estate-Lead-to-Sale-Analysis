@@ -1,0 +1,115 @@
+table Projects
+	lineageTag: 266f5a43-6362-447f-8249-4485db48637f
+
+	column project_id
+		dataType: string
+		lineageTag: 73bcceb3-e7f6-42d2-ba55-87c401cbedba
+		summarizeBy: none
+		sourceColumn: project_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column project_name
+		dataType: string
+		lineageTag: 844b6b9b-cf3c-426f-b3ba-c136eb74355b
+		summarizeBy: none
+		sourceColumn: project_name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column developer
+		dataType: string
+		lineageTag: c56c92ea-7013-4b53-b19b-6732b5c7ac0f
+		summarizeBy: none
+		sourceColumn: developer
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column area
+		dataType: string
+		lineageTag: 9bd3f817-5f89-44a5-ad15-9beea14efb0e
+		summarizeBy: none
+		sourceColumn: area
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column governorate
+		dataType: string
+		lineageTag: 31bc9cce-ceac-4e27-b046-cc770a8a139b
+		summarizeBy: none
+		sourceColumn: governorate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column property_type_category
+		dataType: string
+		lineageTag: 1444c8e7-a1e7-4ba2-bc70-7f1946166210
+		summarizeBy: none
+		sourceColumn: property_type_category
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_tier
+		dataType: string
+		lineageTag: 37a10a10-d89d-4a09-9eed-9e4c0c880796
+		summarizeBy: none
+		sourceColumn: price_tier
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivery_stage
+		dataType: string
+		lineageTag: dc79a9ee-434f-48af-ba88-46de59bcd431
+		summarizeBy: none
+		sourceColumn: delivery_stage
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column launch_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f0618a35-51f7-48dd-a9af-2841f4fbbddb
+		summarizeBy: none
+		sourceColumn: launch_date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Projects = m
+		mode: import
+		queryGroup: Eslam
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(FilePath), null, true),
+				    Projects_Sheet = Source{[Item="Projects",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Projects_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"project_id", type text}, {"project_name", type text}, {"developer", type text}, {"area", type text}, {"governorate", type text}, {"property_type_category", type text}, {"price_tier", type text}, {"delivery_stage", type text}, {"launch_date", type date}}),
+				    #"Uppercased Text" = Table.TransformColumns(#"Changed Type",{{"governorate", Text.Upper, type text}})
+				in
+				    #"Uppercased Text"
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

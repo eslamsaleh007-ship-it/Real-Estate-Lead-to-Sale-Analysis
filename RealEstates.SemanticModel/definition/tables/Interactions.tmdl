@@ -1,0 +1,99 @@
+table Interactions
+	lineageTag: 01fc804e-3c94-4b51-b51d-f78b023b4c85
+
+	column interaction_id
+		dataType: string
+		lineageTag: 601379d2-5f4e-4fe6-8444-4d037e7451e2
+		summarizeBy: none
+		sourceColumn: interaction_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_id
+		dataType: string
+		isHidden
+		lineageTag: 0506c79a-e023-4ac3-8d7f-15283f85a477
+		summarizeBy: none
+		sourceColumn: lead_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column agent_id
+		dataType: string
+		isHidden
+		lineageTag: a1066d31-6f1a-46b3-8109-69216380c2c8
+		summarizeBy: none
+		sourceColumn: agent_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column interaction_datetime
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 32bc78f7-97b7-4ead-88f3-7b3a71023955
+		summarizeBy: none
+		sourceColumn: interaction_datetime
+
+		annotation SummarizationSetBy = Automatic
+
+	column interaction_type
+		dataType: string
+		lineageTag: b775fabc-c1fe-4781-b1e2-c143c94fdb51
+		summarizeBy: none
+		sourceColumn: interaction_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column direction
+		dataType: string
+		lineageTag: 86281d57-22de-41f0-813a-0752d8b1b9dc
+		summarizeBy: none
+		sourceColumn: direction
+
+		annotation SummarizationSetBy = Automatic
+
+	column outcome
+		dataType: string
+		lineageTag: f70fb537-8b20-48e3-85d1-8ec12647ccf7
+		summarizeBy: none
+		sourceColumn: outcome
+
+		annotation SummarizationSetBy = Automatic
+
+	column duration_call
+		dataType: int64
+		formatString: 0
+		lineageTag: 126f83b3-1c64-4217-acd6-7e425d05f533
+		summarizeBy: sum
+		sourceColumn: duration_call
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Interaction Day' = IF(NOT ISBLANK('Interactions'[interaction_datetime]), DATE(YEAR('Interactions'[interaction_datetime]), MONTH('Interactions'[interaction_datetime]), DAY('Interactions'[interaction_datetime])))
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 3c28adab-cf72-4a40-9a76-4c76a3be038b
+		summarizeBy: none
+
+	partition Interactions = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(FilePath), true, false),
+				    Interactions_Sheet = Source{[Item="Interactions",Kind="Sheet"]}[Data],
+				    #"Changed Type with Locale" = Table.TransformColumnTypes(Interactions_Sheet, {{"interaction_datetime", type datetime}}, "en-GB"),
+				    #"Sorted Rows" = Table.Sort(#"Changed Type with Locale",{{"interaction_datetime", Order.Ascending}}),
+				    #"Filtered Rows" = Table.SelectRows(#"Sorted Rows", each ([interaction_type] <> "CRM Import Note" and [interaction_type] <> "Lead Intake")),
+				    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows",{"notes"}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Removed Columns", each not Text.StartsWith([interaction_id], "INTDUP")),
+				    #"Added Conditional Column" = Table.AddColumn(#"Filtered Rows1", "duration_call", each if [interaction_type] <> "Call" then null else if [outcome] = "Interested" then [duration_minutes] else if [outcome] = "Answered" then [duration_minutes] else if [outcome] = "Needs Follow-up" then [duration_minutes] else 0),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Conditional Column",{{"duration_call", Int64.Type}}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Changed Type",{"duration_minutes"})
+				in
+				    #"Removed Columns1"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

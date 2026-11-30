@@ -1,0 +1,107 @@
+relationship 08e7e836-438c-4664-966e-f043337ef04b
+	fromColumn: Leads.customer_id
+	toColumn: Customers.customer_id
+
+relationship 63f7f2ba-57b6-480d-8728-f35bac621292
+	fromColumn: Leads.campaign_id
+	toColumn: Campaigns.campaign_id
+
+relationship 1eeab4ea-9cb3-4d1c-b85b-a7c6f8a3742e
+	fromColumn: Marketing_Spend.campaign_id
+	toColumn: Campaigns.campaign_id
+
+relationship 942e977c-e0d3-4659-b26c-0f0a7215dcde
+	fromColumn: Leads.interested_project_id
+	toColumn: Projects.project_id
+
+relationship a7943781-2a28-4168-938d-811a44d897f2
+	fromColumn: Sales.lead_id
+	toColumn: Leads.lead_id
+
+relationship f20d7d17-0e2e-4599-8ad2-03284c0e95fb
+	fromColumn: Sales.agent_id
+	toColumn: Agents.agent_id
+
+relationship c47cbafa-b7d8-4c7d-a722-b98e397815c6
+	fromColumn: Interactions.lead_id
+	toColumn: Leads.lead_id
+
+relationship 465674aa-c85f-4be4-9d3a-d0c398fc7d6e
+	fromColumn: Interactions.agent_id
+	toColumn: Agents.agent_id
+
+relationship d18d4aa7-2b53-4a68-8204-b76636953a76
+	fromColumn: Lead_Status_History.lead_id
+	toColumn: Leads.lead_id
+
+relationship 9ec7f78e-60ad-4c4f-86fe-871706d2193d
+	fromColumn: Lead_Status_History.changed_by_agent_id
+	toColumn: Agents.agent_id
+
+relationship 9898458a-fd2e-4f34-8bf1-279a0730ca85
+	fromColumn: Lead_Assignments.lead_id
+	toColumn: Leads.lead_id
+
+relationship 9f4d6843-7716-47f2-bf78-cd3f777af16e
+	fromColumn: Lead_Assignments.agent_id
+	toColumn: Agents.agent_id
+
+relationship 7f076379-5e92-4861-8f95-994a8ddcc9b0
+	fromColumn: Property_Viewings.lead_id
+	toColumn: Leads.lead_id
+
+relationship 6b813050-2b29-47bb-bcfa-4202a939e15e
+	fromColumn: Property_Viewings.agent_id
+	toColumn: Agents.agent_id
+
+relationship 6456e2ad-5ab2-4742-bf56-64d30cb75d59
+	fromColumn: Sales.property_id
+	toColumn: Properties.property_id
+
+relationship ba241cd0-2ecd-4ff7-bded-bbbf1ea6d611
+	fromColumn: Property_Viewings.property_id
+	toColumn: Properties.property_id
+
+relationship a86cfe3a-68b2-4ce3-b772-1cf0c27df696
+	fromColumn: Leads.'Lead Day'
+	toColumn: 'Lead Date'.Date
+
+relationship 24859356-b989-4c56-97a5-612c79b0a513
+	fromColumn: Sales.'Sale Day'
+	toColumn: 'Activity Date'.Date
+
+relationship 9c37d79f-90f6-4549-bc01-c734bd73b51e
+	fromColumn: Marketing_Spend.'Spend Day'
+	toColumn: 'Activity Date'.Date
+
+relationship 014ea657-7cb3-45ed-a2c7-08b91b8edad5
+	fromColumn: Interactions.'Interaction Day'
+	toColumn: 'Activity Date'.Date
+
+relationship 4cb8760a-bb02-4d8c-99c7-fdcb59d7f6c7
+	fromColumn: Lead_Assignments.'Assignment Day'
+	toColumn: 'Activity Date'.Date
+
+relationship b3b0a1b0-862d-4f22-80ae-0b86c7f28efb
+	isActive: false
+	fromColumn: Lead_Assignments.'Assignment End Day'
+	toColumn: 'Activity Date'.Date
+
+relationship 592381b1-1f57-4b87-8dee-2cc0b63852f4
+	fromColumn: Property_Viewings.'Scheduled Day'
+	toColumn: 'Activity Date'.Date
+
+relationship 93226ea7-187c-4d7a-8a6d-c4eacf0a9095
+	isActive: false
+	fromColumn: Property_Viewings.'Viewing Day'
+	toColumn: 'Activity Date'.Date
+
+relationship 1986a14e-88a0-4f40-8453-1cab3a09a8dc
+	fromColumn: Lead_Status_History.'new date'
+	toColumn: 'Activity Date'.Date
+
+relationship 5e8d645a-8677-5d1d-1882-e35c118b8ac2
+	isActive: false
+	fromColumn: Properties.project_id
+	toColumn: Projects.project_id
+

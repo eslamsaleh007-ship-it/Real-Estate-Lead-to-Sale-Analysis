@@ -1,0 +1,147 @@
+table Lead_Assignments
+	lineageTag: 2c04ab91-ca13-49f8-8712-e28cc921aed8
+
+	column assignment_id
+		dataType: string
+		lineageTag: 42cc8fe7-c411-4f46-9f92-9e57e7f02725
+		summarizeBy: none
+		sourceColumn: assignment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_id
+		dataType: string
+		isHidden
+		lineageTag: 8882fa90-1ddf-4f8e-b55e-e3353192d78d
+		summarizeBy: none
+		sourceColumn: lead_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column agent_id
+		dataType: string
+		isHidden
+		lineageTag: 5a5fc312-a837-4a99-8ca6-a7433e740ec6
+		summarizeBy: none
+		sourceColumn: agent_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column assigned_datetime_clean
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: ba4f21ac-85ab-4e32-824e-00169e6c4f39
+		summarizeBy: none
+		sourceColumn: assigned_datetime_clean
+
+		annotation SummarizationSetBy = Automatic
+
+	column unassigned_datetime_clean
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: dc2f7e1f-e1de-468c-9247-c177c7911826
+		summarizeBy: none
+		sourceColumn: unassigned_datetime_clean
+
+		annotation SummarizationSetBy = Automatic
+
+	column assignment_reason
+		dataType: string
+		lineageTag: 654f597e-ac8c-443b-b020-5f7d8928428b
+		summarizeBy: none
+		sourceColumn: assignment_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Assignment Day' = IF(NOT ISBLANK('Lead_Assignments'[assigned_datetime_clean]), DATE(YEAR('Lead_Assignments'[assigned_datetime_clean]), MONTH('Lead_Assignments'[assigned_datetime_clean]), DAY('Lead_Assignments'[assigned_datetime_clean])))
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 41310b11-ece9-426c-909b-7c8aebac129e
+		summarizeBy: none
+
+	column 'Assignment End Day' = IF(NOT ISBLANK('Lead_Assignments'[unassigned_datetime_clean]), DATE(YEAR('Lead_Assignments'[unassigned_datetime_clean]), MONTH('Lead_Assignments'[unassigned_datetime_clean]), DAY('Lead_Assignments'[unassigned_datetime_clean])))
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 6993651c-58eb-40f1-be04-48a0bc476e51
+		summarizeBy: none
+
+	partition Lead_Assignments = m
+		mode: import
+		queryGroup: Eslam
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(FilePath), null, true),
+				    Lead_Assignments_Sheet = Source{[Item="Lead_Assignments",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Lead_Assignments_Sheet, [PromoteAllScalars=true]),
+				    #"Added Custom" = Table.AddColumn(#"Promoted Headers", "unassigned_datetime_clean", each let
+				    v = [unassigned_datetime],
+				    result =
+				        if v = null then null
+				        else if Value.Is(v, type datetime) then v
+				        else if Value.Is(v, type date) then DateTime.From(v)
+				        else if Value.Is(v, type number) then
+				            try DateTime.From(v) otherwise null
+				        else
+				            let
+				                t = Text.Trim(Text.From(v)),
+				                parsed =
+				                    if t = "" then null
+				                    else
+				                        let
+				                            us = try DateTime.FromText(t, [Culture="en-US"]),
+				                            gb = try DateTime.FromText(t, [Culture="en-GB"])
+				                        in
+				                            if not us[HasError] then us[Value]
+				                            else if not gb[HasError] then gb[Value]
+				                            else null
+				            in
+				                parsed
+				in
+				    result),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"unassigned_datetime_clean", type datetime}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Changed Type",{"assignment_id", "lead_id", "agent_id", "assigned_datetime", "unassigned_datetime_clean", "unassigned_datetime", "assignment_reason"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Reordered Columns",{"unassigned_datetime"}),
+				    #"Added Custom1" = Table.AddColumn(#"Removed Columns", "assigned_datetime_clean", each let
+				    v = [assigned_datetime],
+				    t = if v = null then "" else Text.Trim(Text.From(v)),
+				    result =
+				        if v = null or t = "" then null
+				        else if Value.Is(v, type datetime) then v
+				        else if Value.Is(v, type date) then DateTime.From(v)
+				        else if Value.Is(v, type number) then DateTime.From(v)
+				        else if (try Number.FromText(t, "en-US"))[HasError] = false
+				             and not Text.Contains(t, "/")
+				             and not Text.Contains(t, "-")
+				             and not Text.Contains(t, ":")
+				        then
+				            try DateTime.From(
+				                Number.FromText(t, "en-US")
+				            ) otherwise null
+				        else
+				            let
+				                isUS = Text.Contains(Text.Upper(t), "AM")
+				                    or Text.Contains(Text.Upper(t), "PM")
+				                    or Text.Contains(t, ","),
+				                parsed =
+				                    if isUS then
+				                        try DateTime.FromText(t, [Culture="en-US"])
+				                        otherwise null
+				                    else
+				                        try DateTime.FromText(t, [Culture="en-GB"])
+				                        otherwise null
+				            in
+				                parsed
+				in
+				    result),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Added Custom1",{"assignment_id", "lead_id", "agent_id", "assigned_datetime", "assigned_datetime_clean", "unassigned_datetime_clean", "assignment_reason"}),
+				    #"Removed Columns1" = Table.RemoveColumns(#"Reordered Columns1",{"assigned_datetime"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Removed Columns1",{{"assignment_id", type text}, {"lead_id", type text}, {"agent_id", type text}, {"assigned_datetime_clean", type datetime}, {"assignment_reason", type text}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

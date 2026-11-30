@@ -1,0 +1,246 @@
+table Leads
+	lineageTag: 0b87a45e-0be2-4f7c-be9d-5dd255705ce3
+
+	column lead_id
+		dataType: string
+		lineageTag: e0f2edcc-6e96-422f-a4f3-302bfba67e2b
+		summarizeBy: none
+		sourceColumn: lead_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: 62da7419-59bb-40e6-bada-c5a893abbc96
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column campaign_id
+		dataType: string
+		isHidden
+		lineageTag: 9dec694e-a30c-4132-baf7-0464d1073d8b
+		summarizeBy: none
+		sourceColumn: campaign_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column interested_project_id
+		dataType: string
+		isHidden
+		lineageTag: c5070930-fd7d-4441-9e24-b860bc94f23e
+		summarizeBy: none
+		sourceColumn: interested_project_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_datetime
+		dataType: string
+		lineageTag: 4d093c4f-f388-4e5e-a31d-13650fd08bc9
+		summarizeBy: none
+		sourceColumn: created_datetime
+
+		annotation SummarizationSetBy = Automatic
+
+	column property_type
+		dataType: string
+		lineageTag: 971218da-685a-45c7-b7a5-b7dc06f82176
+		summarizeBy: none
+		sourceColumn: property_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column bedrooms
+		dataType: int64
+		formatString: 0
+		lineageTag: f2e143ea-e68e-40ed-b156-a49f687ff0a5
+		summarizeBy: none
+		sourceColumn: bedrooms
+
+		annotation SummarizationSetBy = User
+
+	column budget_min_clean
+		dataType: decimal
+		formatString: "EGP" #,0
+		lineageTag: ecd07c69-0808-4938-ae0b-93e340c8b927
+		summarizeBy: sum
+		sourceColumn: budget_min_clean
+
+		annotation SummarizationSetBy = Automatic
+
+	column budget_max_clean
+		dataType: decimal
+		formatString: "EGP" #,0
+		lineageTag: 21e74e71-850a-4e70-a42c-6427049e6460
+		summarizeBy: sum
+		sourceColumn: budget_max_clean
+
+		annotation SummarizationSetBy = Automatic
+
+	column purpose
+		dataType: string
+		lineageTag: 81ee1e5d-02f5-4043-a641-6969addd9a03
+		summarizeBy: none
+		sourceColumn: purpose
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchase_timeline
+		dataType: string
+		lineageTag: b09b4cfa-d7d4-424f-8c65-b01020144052
+		summarizeBy: none
+		sourceColumn: purchase_timeline
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_preference
+		dataType: string
+		lineageTag: 563a9a0d-267f-4943-9fb7-13f48a7bf5e9
+		summarizeBy: none
+		sourceColumn: payment_preference
+
+		annotation SummarizationSetBy = Automatic
+
+	column preferred_contact_method
+		dataType: string
+		lineageTag: 7530ba73-d827-481a-b754-c7ec65d373f8
+		summarizeBy: none
+		sourceColumn: preferred_contact_method
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_status
+		dataType: string
+		lineageTag: 3d1a7449-d750-4c7f-9cc7-23a5c4243c47
+		summarizeBy: none
+		sourceColumn: lead_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lead Day' =
+			VAR Raw = TRIM(Leads[created_datetime])
+			VAR Token = LEFT(Raw, SEARCH(" ", Raw & " ") - 1)
+			VAR Slash1 = SEARCH("/", Token, 1, 0)
+			VAR Slash2 = IF(Slash1 > 0, SEARCH("/", Token, Slash1 + 1, 0), 0)
+			VAR HasMeridiem = RIGHT(UPPER(Raw), 2) IN {"AM", "PM"}
+			VAR FirstPart = IF(Slash1 > 0, IFERROR(VALUE(LEFT(Token, Slash1 - 1)), BLANK()))
+			VAR SecondPart = IF(Slash2 > Slash1, IFERROR(VALUE(MID(Token, Slash1 + 1, Slash2 - Slash1 - 1)), BLANK()))
+			VAR YearPart = IF(Slash2 > 0, IFERROR(VALUE(RIGHT(Token, 4)), BLANK()))
+			VAR MonthPart = IF(HasMeridiem, FirstPart, SecondPart)
+			VAR DayPart = IF(HasMeridiem, SecondPart, FirstPart)
+			VAR Parsed = SWITCH(TRUE(),
+			    Raw = "", BLANK(),
+			    Slash2 > 0, IF(YearPart >= 1900 && MonthPart >= 1 && MonthPart <= 12 && DayPart >= 1 && DayPart <= 31, DATE(YearPart, MonthPart, DayPart)),
+			    CONTAINSSTRING(Raw, ","), IFERROR(DATEVALUE(Raw), BLANK()),
+			    IFERROR(INT(VALUE(Raw)), IFERROR(DATEVALUE(Raw), BLANK())))
+			RETURN IF(NOT ISBLANK(Parsed), CONVERT(Parsed, DATETIME))
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 46d84406-f154-4b96-9b29-c888444e20b1
+		summarizeBy: none
+
+	column response_bucket = ```
+			
+			VAR Hours = [response_hours]
+			RETURN
+			SWITCH(
+			    TRUE(),
+			    ISBLANK(Hours), "5) No contact",
+			    Hours <= 12, "1) Up to 12h",
+			    Hours <= 24, "2) 12-24h",
+			    Hours <= 48, "3) 24-48h",
+			    Hours <= 72, "4) 48-72h",
+			    "6) Over 72h"
+			)
+			
+			```
+		lineageTag: 57ce7f59-f73f-4bcc-a52c-f9659ad02d54
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column followup_count = ```
+			
+			CALCULATE(
+			    COUNTROWS(Interactions),
+			    ALLEXCEPT(Leads, Leads[lead_id]),
+			    Interactions[direction] = "Outbound"
+			) + 0
+			
+			```
+		formatString: 0
+		lineageTag: 11fc76cf-a7ec-490a-810d-c22a26f4b3eb
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column followup_bucket =
+			
+			VAR N = Leads[followup_count]
+			RETURN SWITCH(TRUE(), N = 0, "0", N <= 2, "1-2", N <= 4, "3-4", N <= 6, "5-6", N <= 8, "7-8", "9+")
+		lineageTag: 1e054a41-e928-439c-b703-7018a58ec112
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Leads = m
+		mode: import
+		queryGroup: Eslam
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(FilePath), null, true),
+				    Leads_Sheet = Source{[Item="Leads",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Leads_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{
+				    {"lead_id", type text},
+				    {"customer_id", type text},
+				    {"campaign_id", type text},
+				    {"interested_project_id", type text},
+				    {"created_datetime", type any},
+				    {"property_type", type text},
+				    {"bedrooms", Int64.Type},
+				    {"budget_min", type any},
+				    {"budget_max", type text},
+				    {"purpose", type text},
+				    {"purchase_timeline", type text},
+				    {"payment_preference", type text},
+				    {"preferred_contact_method", type text},
+				    {"lead_status", type text}
+				}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type","شقة","Apartment",Replacer.ReplaceText,{"property_type"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","Apt","Apartment",Replacer.ReplaceText,{"property_type"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Replaced Value1",{{"budget_min", type text}}),
+				    #"Replaced Value2" = Table.ReplaceValue(#"Changed Type1","EGP","",Replacer.ReplaceText,{"budget_min"}),
+				    #"Replaced Value3" = Table.ReplaceValue(#"Replaced Value2",",","",Replacer.ReplaceText,{"budget_min"}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Replaced Value3",{{"budget_min", Int64.Type}}),
+				    #"Replaced Value5" = Table.ReplaceValue(#"Changed Type2","EGP","",Replacer.ReplaceText,{"budget_max"}),
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Replaced Value5",{{"budget_max", Int64.Type}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type3", "Custom", each if [budget_min] = null or [budget_max] = null then "Missing"
+				else if [budget_min] > [budget_max] then "Error"
+				else "Valid"),
+				    #"Changed Type4" = Table.TransformColumnTypes(#"Added Custom",{{"Custom", type text}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Changed Type4",{"lead_id", "customer_id", "campaign_id", "interested_project_id", "created_datetime", "property_type", "bedrooms", "budget_min", "Custom", "budget_max", "purpose", "purchase_timeline", "payment_preference", "preferred_contact_method", "lead_status"}),
+				    #"Added Custom1" = Table.AddColumn(#"Reordered Columns", "budget_min_clean", each if [budget_min] = null or [budget_max] = null
+				then [budget_min]
+				else List.Min({[budget_min], [budget_max]})),
+				    #"Added Custom2" = Table.AddColumn(#"Added Custom1", "budget_max_clean", each if [budget_min] = null or [budget_max] = null
+				then [budget_max]
+				else List.Max({[budget_min], [budget_max]})),
+				    #"Reordered Columns1" = Table.ReorderColumns(#"Added Custom2",{"lead_id", "customer_id", "campaign_id", "interested_project_id", "created_datetime", "property_type", "bedrooms", "budget_min", "Custom", "budget_max", "budget_min_clean", "budget_max_clean", "purpose", "purchase_timeline", "payment_preference", "preferred_contact_method", "lead_status"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Reordered Columns1",{"budget_max", "Custom", "budget_min"}),
+				    #"Replaced Value6" = Table.ReplaceValue(#"Removed Columns","cash","Cash",Replacer.ReplaceText,{"payment_preference"}),
+				    #"Replaced Value7" = Table.ReplaceValue(#"Replaced Value6","Installment","Installments",Replacer.ReplaceValue,{"payment_preference"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Replaced Value7", each true),
+				    #"Replaced Value8" = Table.ReplaceValue(#"Filtered Rows","واتساب","WhatsApp",Replacer.ReplaceText,{"preferred_contact_method"}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Replaced Value8", each true),
+				    #"Changed Type5" = Table.TransformColumnTypes(#"Filtered Rows1",{{"budget_min_clean", Currency.Type}, {"budget_max_clean", Currency.Type}, {"purpose", type text}, {"purchase_timeline", type text}})
+				in
+				    #"Changed Type5"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

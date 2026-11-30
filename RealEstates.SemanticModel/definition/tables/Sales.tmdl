@@ -1,0 +1,138 @@
+table Sales
+	lineageTag: 7acf5690-36c5-4605-9a8b-803fe8471cff
+
+	column sale_id
+		dataType: string
+		lineageTag: 63c6a274-e0b2-4651-9de8-43a8e525aa11
+		summarizeBy: none
+		sourceColumn: sale_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_id
+		dataType: string
+		isHidden
+		lineageTag: 1994898f-3409-4dbe-a208-1d483d48da0f
+		summarizeBy: none
+		sourceColumn: lead_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column property_id
+		dataType: string
+		isHidden
+		lineageTag: 7ea326ad-ce5b-4672-a269-94fcba760e99
+		summarizeBy: none
+		sourceColumn: property_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column agent_id
+		dataType: string
+		isHidden
+		lineageTag: 4f7c4622-27bb-439c-a3f7-739bf6367d84
+		summarizeBy: none
+		sourceColumn: agent_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sale_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 18d75158-6e35-430c-bcb8-9f458c805208
+		summarizeBy: none
+		sourceColumn: sale_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column list_price_at_sale
+		dataType: decimal
+		formatString: "EGP" #,0
+		lineageTag: 3ce2359b-9c76-4f76-a058-dd145aed4482
+		summarizeBy: sum
+		sourceColumn: list_price_at_sale
+
+		annotation SummarizationSetBy = Automatic
+
+	column final_sale_price
+		dataType: decimal
+		formatString: "EGP" #,0
+		lineageTag: 396f158b-40ff-4c28-9b0b-c646fdfce96d
+		summarizeBy: sum
+		sourceColumn: final_sale_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_method
+		dataType: string
+		lineageTag: 3f00e887-3ad8-4aad-b043-4529da5064f5
+		summarizeBy: none
+		sourceColumn: payment_method
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_plan_years
+		dataType: int64
+		formatString: 0
+		lineageTag: 2bef9641-4a29-4c0e-8609-1ada3b88e7a2
+		summarizeBy: sum
+		sourceColumn: payment_plan_years
+
+		annotation SummarizationSetBy = Automatic
+
+	column down_payment_amount
+		dataType: decimal
+		formatString: "EGP" #,0
+		lineageTag: 4ad19766-8c3e-4884-8c7f-474d7e565bee
+		summarizeBy: sum
+		sourceColumn: down_payment_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column commission_amount
+		dataType: decimal
+		formatString: "EGP" #,0
+		lineageTag: fd28175b-ff41-4a1d-8b27-72b68e1dc49c
+		summarizeBy: sum
+		sourceColumn: commission_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sale Day' = IF(NOT ISBLANK('Sales'[sale_date]), DATE(YEAR('Sales'[sale_date]), MONTH('Sales'[sale_date]), DAY('Sales'[sale_date])))
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 109424cb-c8d4-4fd8-83ff-8380a6b14167
+		summarizeBy: none
+
+	column 'First Customer Sale' =
+			VAR Buyer = RELATED(Leads[customer_id])
+			VAR BuyerLeads = SELECTCOLUMNS(FILTER(ALLNOBLANKROW(Leads[lead_id], Leads[customer_id]), Leads[customer_id] = Buyer), "ID", Leads[lead_id])
+			VAR FirstDeal = TOPN(1, FILTER(ALLNOBLANKROW(Sales[sale_id], Sales[lead_id], Sales[sale_date]), Sales[lead_id] IN BuyerLeads && NOT ISBLANK(Sales[sale_date])), Sales[sale_date], ASC, Sales[sale_id], ASC)
+			RETURN NOT ISBLANK(Buyer) && Sales[sale_id] IN SELECTCOLUMNS(FirstDeal, "ID", Sales[sale_id])
+		dataType: boolean
+		isHidden
+		lineageTag: e22d2a79-73cb-4999-b108-02c9266a24e5
+		summarizeBy: none
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(FilePath), true, false),
+				    Sales_Sheet = Source{[Item="Sales",Kind="Sheet"]}[Data],
+				    #"Changed Type with Locale" = Table.TransformColumnTypes(Sales_Sheet, {{"sale_date", type datetime}}, "en-GB"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Changed Type with Locale",{{"list_price_at_sale", type text}, {"final_sale_price", type text}, {"payment_plan_years", Int64.Type}, {"down_payment_amount", Currency.Type}, {"commission_amount", Currency.Type}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type","EGP","",Replacer.ReplaceText,{"list_price_at_sale"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","EGP","",Replacer.ReplaceText,{"final_sale_price"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Replaced Value1",{{"list_price_at_sale", Currency.Type}, {"final_sale_price", Currency.Type}}),
+				    #"Replaced Value2" = Table.ReplaceValue(#"Changed Type1","cash","Cash",Replacer.ReplaceText,{"payment_method"}),
+				    #"Replaced Value3" = Table.ReplaceValue(#"Replaced Value2","Installment Plan","Installments",Replacer.ReplaceText,{"payment_method"}),
+				    #"Sorted Rows" = Table.Sort(#"Replaced Value3",{{"sale_date", Order.Ascending}})
+				in
+				    #"Sorted Rows"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

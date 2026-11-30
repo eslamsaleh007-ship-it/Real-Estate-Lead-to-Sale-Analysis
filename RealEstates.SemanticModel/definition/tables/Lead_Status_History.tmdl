@@ -1,0 +1,119 @@
+table Lead_Status_History
+	lineageTag: 62a00e04-488f-4e1a-9afd-1787e1ab82c2
+
+	column status_history_id
+		dataType: string
+		lineageTag: 1b206806-1698-475e-bda4-2b206f74727b
+		summarizeBy: none
+		sourceColumn: status_history_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_id
+		dataType: string
+		isHidden
+		lineageTag: 058974af-0de9-4828-b544-045fd483f860
+		summarizeBy: none
+		sourceColumn: lead_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column previous_status
+		dataType: string
+		lineageTag: 589abd5c-f1a0-43b3-ae4d-2c2628455227
+		summarizeBy: none
+		sourceColumn: previous_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column new_status
+		dataType: string
+		lineageTag: 055c5c8d-59a8-4801-973e-9a172e9c7c0d
+		summarizeBy: none
+		sourceColumn: new_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'new date'
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: e2d1f0da-6fe9-4868-a0ac-1b0aed1caa6c
+		summarizeBy: none
+		sourceColumn: new date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column lost_reason
+		dataType: string
+		lineageTag: 796f8970-88f9-4bee-824e-fbc26244c4a7
+		summarizeBy: none
+		sourceColumn: lost_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column changed_by_agent_id
+		dataType: string
+		isHidden
+		lineageTag: 0cf99db6-71a6-470f-8b8c-53e7c8c60093
+		summarizeBy: none
+		sourceColumn: changed_by_agent_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Lead_Status_History = m
+		mode: import
+		queryGroup: Eslam
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(FilePath), null, true),
+				    Lead_Status_History_Sheet = Source{[Item="Lead_Status_History",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Lead_Status_History_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"status_change_datetime", type text}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type", "new date", each let
+				    v = [status_change_datetime],
+				    t = try Text.Trim(Text.From(v, "en-US")) otherwise "",
+				    n = try Number.FromText(t, "en-US") otherwise null,
+				    d =
+				        if v = null or t = "" then null
+				        else if Value.Is(v, type datetime) or Value.Is(v, type date) then
+				            Date.From(v)
+				        else if n <> null then
+				            Date.From(n)
+				        else if Text.Contains(t, "-") then
+				            Date.From(DateTime.FromText(t, [Culture="en-US"]))
+				        else if Text.Contains(t, ",") then
+				            Date.From(DateTime.FromText(t, [Culture="en-US"]))
+				        else if Text.Contains(t, "/") then
+				            let
+				                first = try Number.FromText(Text.BeforeDelimiter(t, "/")) otherwise null
+				            in
+				                if first <> null and first > 12 then
+				                    Date.From(DateTime.FromText(t, [Culture="en-GB"]))
+				                else
+				                    Date.From(DateTime.FromText(t, [Culture="en-US"]))
+				        else
+				            Date.From(DateTime.FromText(t, [Culture="en-US"]))
+				in
+				    d),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"new date", type date}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Changed Type1",{"status_history_id", "lead_id", "previous_status", "new_status", "status_change_datetime", "new date", "lost_reason", "changed_by_agent_id"}),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Reordered Columns",{{"status_change_datetime", type datetime}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type2",{"status_change_datetime"}),
+				    #"Changed Type3" = Table.TransformColumnTypes(#"Removed Columns",{{"previous_status", type text}, {"status_history_id", type text}, {"lead_id", type text}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type3",null,"Nothing",Replacer.ReplaceValue,{"previous_status"}),
+				    #"Filtered Rows" = Table.SelectRows(#"Replaced Value", each true),
+				    #"Changed Type4" = Table.TransformColumnTypes(#"Filtered Rows",{{"new_status", type text}}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Changed Type4",null,"Nothing",Replacer.ReplaceValue,{"lost_reason"}),
+				    #"Changed Type5" = Table.TransformColumnTypes(#"Replaced Value1",{{"lost_reason", type text}}),
+				    #"Filtered Rows1" = Table.SelectRows(#"Changed Type5", each true),
+				    #"Changed Type6" = Table.TransformColumnTypes(#"Filtered Rows1",{{"changed_by_agent_id", type text}, {"lost_reason", type text}, {"new_status", type text}})
+				in
+				    #"Changed Type6"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

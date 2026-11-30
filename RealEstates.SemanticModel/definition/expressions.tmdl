@@ -1,0 +1,25 @@
+expression FilePath = "C:\Users\eslam\Downloads\RealEstate_Final project.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 97b3848f-15fd-4d98-b393-315a59bf5ae5
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression AVG =
+		let
+		    Source = Excel.Workbook(File.Contents(FilePath), true, false),
+		    Marketing_Spend_Sheet = Source{[Item="Marketing_Spend",Kind="Sheet"]}[Data],
+		    #"Changed Type with Locale" = Table.TransformColumnTypes(Marketing_Spend_Sheet, {{"spend_date", type datetime}}, "en-GB"),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Changed Type with Locale",{{"spend_amount", type text}}),
+		    #"Replaced Value" = Table.ReplaceValue(#"Changed Type","EGP","",Replacer.ReplaceText,{"spend_amount"}),
+		    #"Changed Type1" = Table.TransformColumnTypes(#"Replaced Value",{{"spend_amount", Currency.Type}, {"impressions", Int64.Type}, {"clicks", Int64.Type}}),
+		    #"Grouped Rows" = Table.Group(#"Changed Type1", {"spend_category"}, {{"AVG", each List.Average([spend_amount]), type nullable number}}),
+		    #"Changed Type2" = Table.TransformColumnTypes(#"Grouped Rows",{{"AVG", Currency.Type}})
+		in
+		    #"Changed Type2"
+	lineageTag: 99b2a8f9-23e1-48cf-997a-8e6d86164ef9
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

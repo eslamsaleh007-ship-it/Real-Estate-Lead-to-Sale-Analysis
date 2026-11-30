@@ -1,0 +1,429 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 52.780646212936496,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1603.6810874359535,
+            "y": 199.196551364504
+          },
+          "nodeIndex": "Agents",
+          "nodeLineageTag": "86f3d3cc-e3d7-48e7-8402-abf4c522f31c",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 1323.6810874359535,
+            "y": 199.196551364504
+          },
+          "nodeIndex": "Campaigns",
+          "nodeLineageTag": "30732571-efc0-4613-a80c-5f05d19272cd",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 483.6810874359536,
+            "y": 199.196551364504
+          },
+          "nodeIndex": "Customers",
+          "nodeLineageTag": "b8089354-5fa5-4ee3-98c7-e40d8169586c",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 1051.1712463549206,
+            "y": 1081.5095708248778
+          },
+          "nodeIndex": "Interactions",
+          "nodeLineageTag": "01fc804e-3c94-4b51-b51d-f78b023b4c85",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 771.17124635492075,
+            "y": 1081.5095708248778
+          },
+          "nodeIndex": "Lead_Assignments",
+          "nodeLineageTag": "2c04ab91-ca13-49f8-8712-e28cc921aed8",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 491.17124635492075,
+            "y": 1081.5095708248778
+          },
+          "nodeIndex": "Lead_Status_History",
+          "nodeLineageTag": "62a00e04-488f-4e1a-9afd-1787e1ab82c2",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 652.98389407574064,
+            "y": 631.484909654463
+          },
+          "nodeIndex": "Leads",
+          "nodeLineageTag": "0b87a45e-0be2-4f7c-be9d-5dd255705ce3",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 2171.1712463549206,
+            "y": 1081.5095708248778
+          },
+          "nodeIndex": "Marketing_Spend",
+          "nodeLineageTag": "7f5fd6d4-4f76-4f69-b3f1-56a3b77ae1ab",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 15
+        },
+        {
+          "location": {
+            "x": 763.6810874359536,
+            "y": 199.196551364504
+          },
+          "nodeIndex": "Projects",
+          "nodeLineageTag": "266f5a43-6362-447f-8249-4485db48637f",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 9
+        },
+        {
+          "location": {
+            "x": 1883.6810874359535,
+            "y": 199.196551364504
+          },
+          "nodeIndex": "Properties",
+          "nodeLineageTag": "0618a7be-3e94-4d24-90e4-0c95512cfe8b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 10
+        },
+        {
+          "location": {
+            "x": 1891.1712463549206,
+            "y": 1081.5095708248778
+          },
+          "nodeIndex": "Property_Viewings",
+          "nodeLineageTag": "81d464c0-f7f2-4630-9c20-29a4ed06630a",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 11
+        },
+        {
+          "location": {
+            "x": 1611.1712463549206,
+            "y": 1081.5095708248778
+          },
+          "nodeIndex": "Sales",
+          "nodeLineageTag": "7acf5690-36c5-4605-9a8b-803fe8471cff",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 1043.6810874359535,
+            "y": 199.196551364504
+          },
+          "nodeIndex": "Lead Date",
+          "nodeLineageTag": "9137a17c-fb49-4bcb-9162-10f7df2548bd",
+          "size": {
+            "height": 276,
+            "width": 234
+          },
+          "zIndex": 13
+        },
+        {
+          "location": {
+            "x": 2163.6810874359535,
+            "y": 199.196551364504
+          },
+          "nodeIndex": "Activity Date",
+          "nodeLineageTag": "dfc69adf-46ec-4b05-ab0b-5ef7532f124c",
+          "size": {
+            "height": 276,
+            "width": 234
+          },
+          "zIndex": 14
+        },
+        {
+          "location": {
+            "x": 2503.5643815346807,
+            "y": 531.89434016655991
+          },
+          "nodeIndex": "measure",
+          "nodeLineageTag": "2cc54e4b-20b0-4d4f-bb84-f0345ccb7b36",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 1
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 28.419508051274128,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 1,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 877.09949425723948,
+            "y": 678.08599517789128
+          },
+          "nodeIndex": "Leads",
+          "nodeLineageTag": "0b87a45e-0be2-4f7c-be9d-5dd255705ce3",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 449,
+            "y": 0
+          },
+          "nodeIndex": "Campaigns",
+          "nodeLineageTag": "30732571-efc0-4613-a80c-5f05d19272cd",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 880.0994942572396,
+            "y": 0
+          },
+          "nodeIndex": "Projects",
+          "nodeLineageTag": "266f5a43-6362-447f-8249-4485db48637f",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 1359.6593278781684,
+            "y": 399.57165949680922
+          },
+          "nodeIndex": "Customers",
+          "nodeLineageTag": "b8089354-5fa5-4ee3-98c7-e40d8169586c",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 152.46205038435915,
+            "y": 669.76895589921935
+          },
+          "nodeIndex": "Marketing_Spend",
+          "nodeLineageTag": "7f5fd6d4-4f76-4f69-b3f1-56a3b77ae1ab",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1362.8195301752723,
+            "y": 0
+          },
+          "nodeIndex": "Properties",
+          "nodeLineageTag": "0618a7be-3e94-4d24-90e4-0c95512cfe8b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Marketing & Lead Generation",
+      "zoomValue": 28.419508051274061,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 2,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 812.860027413317,
+            "y": 0
+          },
+          "nodeIndex": "Leads",
+          "nodeLineageTag": "0b87a45e-0be2-4f7c-be9d-5dd255705ce3",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 100.30756500000007,
+            "y": 454.18391000000014
+          },
+          "nodeIndex": "Sales",
+          "nodeLineageTag": "7acf5690-36c5-4605-9a8b-803fe8471cff",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 472.33537500000034,
+            "y": 450.6407880000001
+          },
+          "nodeIndex": "Property_Viewings",
+          "nodeLineageTag": "81d464c0-f7f2-4630-9c20-29a4ed06630a",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 812.47508700000026,
+            "y": 448.869227
+          },
+          "nodeIndex": "Interactions",
+          "nodeLineageTag": "01fc804e-3c94-4b51-b51d-f78b023b4c85",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1193.3607020000002,
+            "y": 459.49859300000008
+          },
+          "nodeIndex": "Lead_Assignments",
+          "nodeLineageTag": "2c04ab91-ca13-49f8-8712-e28cc921aed8",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1514.013243,
+            "y": 464.81327600000014
+          },
+          "nodeIndex": "Lead_Status_History",
+          "nodeLineageTag": "62a00e04-488f-4e1a-9afd-1787e1ab82c2",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1002.0321140000001,
+            "y": 849.24201300000016
+          },
+          "nodeIndex": "Agents",
+          "nodeLineageTag": "86f3d3cc-e3d7-48e7-8402-abf4c522f31c",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 281.00678700000003,
+            "y": 1021.0834300000001
+          },
+          "nodeIndex": "Properties",
+          "nodeLineageTag": "0618a7be-3e94-4d24-90e4-0c95512cfe8b",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Lead Lifecycle & Sales",
+      "zoomValue": 28.419508051274061,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

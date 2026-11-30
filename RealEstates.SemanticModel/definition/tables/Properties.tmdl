@@ -1,0 +1,126 @@
+table Properties
+	lineageTag: 0618a7be-3e94-4d24-90e4-0c95512cfe8b
+
+	column property_id
+		dataType: string
+		lineageTag: a7bde9dd-15ae-44c6-b397-e5b0f312adb2
+		summarizeBy: none
+		sourceColumn: property_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column project_id
+		dataType: string
+		isHidden
+		lineageTag: 89497e81-d318-4e04-a330-971237990a76
+		summarizeBy: none
+		sourceColumn: project_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_code
+		dataType: string
+		lineageTag: b1f83f59-09e4-41ce-a43f-9cc268c27545
+		summarizeBy: none
+		sourceColumn: unit_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column property_type
+		dataType: string
+		lineageTag: ff0922aa-2db5-40c9-a175-bc60e70faab5
+		summarizeBy: none
+		sourceColumn: property_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column area_sqm
+		dataType: double
+		formatString: 0
+		lineageTag: c412386b-cad2-4ea8-b611-a3da36deced9
+		summarizeBy: sum
+		sourceColumn: area_sqm
+
+		annotation SummarizationSetBy = Automatic
+
+	column bedrooms
+		dataType: int64
+		formatString: 0
+		lineageTag: 054eab3f-b74d-434f-b43d-66e2c2af1562
+		summarizeBy: none
+		sourceColumn: bedrooms
+
+		annotation SummarizationSetBy = User
+
+	column bathrooms
+		dataType: int64
+		formatString: 0
+		lineageTag: 1a74c69f-69d5-4991-8cf0-16d1adc71401
+		summarizeBy: none
+		sourceColumn: bathrooms
+
+		annotation SummarizationSetBy = User
+
+	column floor
+		dataType: int64
+		formatString: 0
+		lineageTag: 4ae164f5-deb8-4343-918c-d29fee4ae1ce
+		summarizeBy: none
+		sourceColumn: floor
+
+		annotation SummarizationSetBy = User
+
+	column finishing
+		dataType: string
+		lineageTag: 76f6ca3f-2961-4467-babf-d5957a496532
+		summarizeBy: none
+		sourceColumn: finishing
+
+		annotation SummarizationSetBy = Automatic
+
+	column garden
+		dataType: string
+		lineageTag: f0131a17-6ec2-4a63-8f50-67f596cc28b3
+		summarizeBy: none
+		sourceColumn: garden
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivery_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 086a074f-cd7b-44cc-93c6-39b2cd8751ef
+		summarizeBy: none
+		sourceColumn: delivery_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column listed_price
+		dataType: decimal
+		formatString: "EGP" #,0
+		lineageTag: 77ace6a1-4c3b-4ed2-a1f8-e6a9c9cfa30b
+		summarizeBy: sum
+		sourceColumn: listed_price
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Properties = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(FilePath), true, false),
+				    Properties_Sheet = Source{[Item="Properties",Kind="Sheet"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(Properties_Sheet,{{"bedrooms", Int64.Type}, {"bathrooms", Int64.Type}, {"floor", Int64.Type}, {"listed_price", Currency.Type}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type","Fully Finished","Finished",Replacer.ReplaceText,{"finishing"}),
+				    #"Sorted Rows" = Table.Sort(#"Replaced Value",{{"delivery_date", Order.Ascending}})
+				in
+				    #"Sorted Rows"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

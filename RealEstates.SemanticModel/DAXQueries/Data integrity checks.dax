@@ -1,0 +1,46 @@
+// Run each EVALUATE separately. Every "Problems" value should be 0.
+EVALUATE
+UNION(
+    ROW("Check", "Leads: blank Lead Day (unparsed created_datetime)", "Problems", COUNTROWS(FILTER(Leads, ISBLANK(Leads[Lead Day])))),
+    ROW("Check", "Leads: Lead Day outside Lead Date calendar", "Problems", COUNTROWS(FILTER(Leads, NOT ISBLANK(Leads[Lead Day]) && ISBLANK(RELATED('Lead Date'[Date]))))),
+    ROW("Check", "Leads: Lead Day outside Activity Date calendar", "Problems", COUNTROWS(FILTER(Leads, NOT ISBLANK(Leads[Lead Day]) && ISEMPTY(FILTER(ALL('Activity Date'[Date]), 'Activity Date'[Date] = Leads[Lead Day]))))),
+    ROW("Check", "Duplicate keys: Leads[lead_id]", "Problems", COUNTROWS(Leads) - DISTINCTCOUNT(Leads[lead_id])),
+    ROW("Check", "Duplicate keys: Customers[customer_id]", "Problems", COUNTROWS(Customers) - DISTINCTCOUNT(Customers[customer_id])),
+    ROW("Check", "Duplicate keys: Campaigns[campaign_id]", "Problems", COUNTROWS(Campaigns) - DISTINCTCOUNT(Campaigns[campaign_id])),
+    ROW("Check", "Duplicate keys: Projects[project_id]", "Problems", COUNTROWS(Projects) - DISTINCTCOUNT(Projects[project_id])),
+    ROW("Check", "Duplicate keys: Properties[property_id]", "Problems", COUNTROWS(Properties) - DISTINCTCOUNT(Properties[property_id])),
+    ROW("Check", "Duplicate keys: Agents[agent_id]", "Problems", COUNTROWS(Agents) - DISTINCTCOUNT(Agents[agent_id])),
+    ROW("Check", "Duplicate keys: Sales[sale_id]", "Problems", COUNTROWS(Sales) - DISTINCTCOUNT(Sales[sale_id])),
+    ROW("Check", "Orphans: Leads -> Customers", "Problems", COUNTROWS(FILTER(Leads, ISBLANK(RELATED(Customers[customer_id]))))),
+    ROW("Check", "Orphans: Leads -> Campaigns", "Problems", COUNTROWS(FILTER(Leads, ISBLANK(RELATED(Campaigns[campaign_id]))))),
+    ROW("Check", "Orphans: Leads -> Projects", "Problems", COUNTROWS(FILTER(Leads, ISBLANK(RELATED(Projects[project_id]))))),
+    ROW("Check", "Orphans: Marketing_Spend -> Campaigns", "Problems", COUNTROWS(FILTER(Marketing_Spend, ISBLANK(RELATED(Campaigns[campaign_id]))))),
+    ROW("Check", "Orphans: Sales -> Leads", "Problems", COUNTROWS(FILTER(Sales, ISBLANK(RELATED(Leads[lead_id]))))),
+    ROW("Check", "Orphans: Sales -> Properties", "Problems", COUNTROWS(FILTER(Sales, ISBLANK(RELATED(Properties[property_id]))))),
+    ROW("Check", "Orphans: Sales -> Agents", "Problems", COUNTROWS(FILTER(Sales, ISBLANK(RELATED(Agents[agent_id]))))),
+    ROW("Check", "Orphans: Interactions -> Leads", "Problems", COUNTROWS(FILTER(Interactions, ISBLANK(RELATED(Leads[lead_id]))))),
+    ROW("Check", "Orphans: Interactions -> Agents", "Problems", COUNTROWS(FILTER(Interactions, ISBLANK(RELATED(Agents[agent_id]))))),
+    ROW("Check", "Orphans: Lead_Status_History -> Leads", "Problems", COUNTROWS(FILTER(Lead_Status_History, ISBLANK(RELATED(Leads[lead_id]))))),
+    ROW("Check", "Orphans: Lead_Assignments -> Leads", "Problems", COUNTROWS(FILTER(Lead_Assignments, ISBLANK(RELATED(Leads[lead_id]))))),
+    ROW("Check", "Orphans: Lead_Assignments -> Agents", "Problems", COUNTROWS(FILTER(Lead_Assignments, ISBLANK(RELATED(Agents[agent_id]))))),
+    ROW("Check", "Orphans: Property_Viewings -> Leads", "Problems", COUNTROWS(FILTER(Property_Viewings, ISBLANK(RELATED(Leads[lead_id]))))),
+    ROW("Check", "Orphans: Property_Viewings -> Properties", "Problems", COUNTROWS(FILTER(Property_Viewings, ISBLANK(RELATED(Properties[property_id]))))),
+    ROW("Check", "Orphans: Property_Viewings -> Agents", "Problems", COUNTROWS(FILTER(Property_Viewings, ISBLANK(RELATED(Agents[agent_id]))))),
+    ROW("Check", "Blank date: Sales[Sale Day]", "Problems", COUNTROWS(FILTER(Sales, ISBLANK(Sales[Sale Day])))),
+    ROW("Check", "Blank date: Marketing_Spend[Spend Day]", "Problems", COUNTROWS(FILTER(Marketing_Spend, ISBLANK(Marketing_Spend[Spend Day])))),
+    ROW("Check", "Blank date: Interactions[Interaction Day]", "Problems", COUNTROWS(FILTER(Interactions, ISBLANK(Interactions[Interaction Day])))),
+    ROW("Check", "Blank date: Lead_Assignments[Assignment Day]", "Problems", COUNTROWS(FILTER(Lead_Assignments, ISBLANK(Lead_Assignments[Assignment Day])))),
+    ROW("Check", "Blank date: Property_Viewings[Scheduled Day]", "Problems", COUNTROWS(FILTER(Property_Viewings, ISBLANK(Property_Viewings[Scheduled Day])))),
+    ROW("Check", "Blank date: Lead_Status_History[new date]", "Problems", COUNTROWS(FILTER(Lead_Status_History, ISBLANK(Lead_Status_History[new date])))),
+    ROW("Check", "Sales dated before their lead was created", "Problems", COUNTROWS(FILTER(Sales, NOT ISBLANK(RELATED(Leads[Lead Day])) && NOT ISBLANK(Sales[Sale Day]) && Sales[Sale Day] < RELATED(Leads[Lead Day]))))
+)
+
+// Date ranges: each calendar must contain the data it is used for.
+EVALUATE
+ROW(
+    "Lead Day min", MIN(Leads[Lead Day]), "Lead Day max", MAX(Leads[Lead Day]),
+    "Lead Date min", MIN('Lead Date'[Date]), "Lead Date max", MAX('Lead Date'[Date]),
+    "Activity Date min", MIN('Activity Date'[Date]), "Activity Date max", MAX('Activity Date'[Date]),
+    "Sale Day min", MIN(Sales[Sale Day]), "Sale Day max", MAX(Sales[Sale Day]),
+    "Spend Day min", MIN(Marketing_Spend[Spend Day]), "Spend Day max", MAX(Marketing_Spend[Spend Day])
+)

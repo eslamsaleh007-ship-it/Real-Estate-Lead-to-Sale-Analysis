@@ -1,0 +1,129 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.4.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "Fluent2-CY26SU11",
+      "reportVersionAtImport": {
+        "visual": "2.15.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "Real_Estate_Analytics___Navy_G17416733325174083.json",
+      "reportVersionAtImport": {
+        "visual": "2.15.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "RegisteredResources"
+    }
+  },
+  "objects": {
+    "section": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "Fluent2-CY26SU11",
+          "path": "BaseThemes/Fluent2-CY26SU11.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "ChatGPT_Image_Nov_29,_2026,_0806965289642728378.png",
+          "path": "ChatGPT_Image_Nov_29,_2026,_0806965289642728378.png",
+          "type": "Image"
+        },
+        {
+          "name": "ChatGPT_Image_Nov_29,_2026,_0813501382290639163.png",
+          "path": "ChatGPT_Image_Nov_29,_2026,_0813501382290639163.png",
+          "type": "Image"
+        },
+        {
+          "name": "ChatGPT_Image_Nov_29,_2026,_086570244686109656.png",
+          "path": "ChatGPT_Image_Nov_29,_2026,_086570244686109656.png",
+          "type": "Image"
+        },
+        {
+          "name": "ChatGPT_Image_Nov_29,_2026,_089215559598939195.png",
+          "path": "ChatGPT_Image_Nov_29,_2026,_089215559598939195.png",
+          "type": "Image"
+        },
+        {
+          "name": "Clean_Marketing_Dashboard_Temp773922033570987.png",
+          "path": "Clean_Marketing_Dashboard_Temp773922033570987.png",
+          "type": "Image"
+        },
+        {
+          "name": "Lead_Conversion_Correct_Layout18082801444949725.png",
+          "path": "Lead_Conversion_Correct_Layout18082801444949725.png",
+          "type": "Image"
+        },
+        {
+          "name": "Real_Estate_Analytics___Navy_G17416733325174083.json",
+          "path": "Real_Estate_Analytics___Navy_G17416733325174083.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "Real_Estate_CRM_Analytics_Dash4292647796186385.png",
+          "path": "Real_Estate_CRM_Analytics_Dash4292647796186385.png",
+          "type": "Image"
+        },
+        {
+          "name": "Sales_Operations_Agent_Dashboa3477134913388906.png",
+          "path": "Sales_Operations_Agent_Dashboa3477134913388906.png",
+          "type": "Image"
+        },
+        {
+          "name": "Sales_Property_Performance_Cor7507842752484598.png",
+          "path": "Sales_Property_Performance_Cor7507842752484598.png",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true
+  },
+  "linguisticSchemaSyncVersion": 2
+}

@@ -1,0 +1,47 @@
+table 'Activity Date'
+	lineageTag: dfc69adf-46ec-4b05-ab0b-5ef7532f124c
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-MM-dd
+		lineageTag: 4f72a0ff-0814-41a1-8a85-0da1573e4738
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		lineageTag: 5764db76-17b6-4ac2-8d87-5a946ccdc68c
+		summarizeBy: none
+		sourceColumn: [Year]
+
+	column 'Month No'
+		dataType: int64
+		isHidden
+		lineageTag: 96048d6f-9549-4fa3-946a-49d71b25717c
+		summarizeBy: none
+		sourceColumn: [Month No]
+
+	column Month
+		dataType: string
+		lineageTag: 0b8136b0-9e55-4a24-b815-b9630cff4ec1
+		summarizeBy: none
+		sourceColumn: [Month]
+		sortByColumn: 'Month No'
+
+	column 'Year Month'
+		dataType: string
+		lineageTag: ef779455-a262-40f3-ad27-305db040bfac
+		summarizeBy: none
+		sourceColumn: [Year Month]
+
+	partition 'Activity Date' = calculated
+		mode: import
+		source =
+				VAR FirstDay = MINX({MIN('Leads'[Lead Day]), MIN('Sales'[sale_date]), MIN('Marketing_Spend'[spend_date]), MIN('Interactions'[interaction_datetime]), MIN('Lead_Assignments'[assigned_datetime_clean]), MIN('Lead_Assignments'[unassigned_datetime_clean]), MIN('Property_Viewings'[scheduled_datetime]), MIN('Property_Viewings'[viewing_datetime]), MIN('Lead_Status_History'[new date])}, [Value])
+				VAR LastDay = MAXX({MAX('Leads'[Lead Day]), MAX('Sales'[sale_date]), MAX('Marketing_Spend'[spend_date]), MAX('Interactions'[interaction_datetime]), MAX('Lead_Assignments'[assigned_datetime_clean]), MAX('Lead_Assignments'[unassigned_datetime_clean]), MAX('Property_Viewings'[scheduled_datetime]), MAX('Property_Viewings'[viewing_datetime]), MAX('Lead_Status_History'[new date])}, [Value])
+				RETURN ADDCOLUMNS(
+				    CALENDAR(DATE(YEAR(FirstDay), 1, 1), DATE(YEAR(LastDay), 12, 31)),
+				    "Year", YEAR([Date]), "Month No", MONTH([Date]), "Month", FORMAT([Date], "MMM"), "Year Month", FORMAT([Date], "yyyy-MM"))
+

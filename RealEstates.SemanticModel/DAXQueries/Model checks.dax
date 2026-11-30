@@ -1,0 +1,11 @@
+
+EVALUATE
+SELECTCOLUMNS(
+    FILTER(
+        INFO.VIEW.COLUMNS(),
+        LEFT([Name], 2) <> "R$"
+            && [Table] <> "Model"
+    ),
+    "Table Name", [Table],
+    "Column Name", [Name]
+)

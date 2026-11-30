@@ -1,0 +1,506 @@
+table measure
+	lineageTag: f1e21219-e440-4dac-b160-69028d83dace
+
+	/// Leads created in the selected period. Honors Lead Date directly and Activity Date by mapping its days onto Leads[Lead Day].
+	measure 'Total Leads' =
+			VAR ActivityDays = VALUES ( 'Activity Date'[Date] )
+			RETURN
+			    IF (
+			        ISFILTERED ( 'Activity Date' ),
+			        CALCULATE (
+			            DISTINCTCOUNTNOBLANK ( Leads[lead_id] ),
+			            KEEPFILTERS ( TREATAS ( ActivityDays, Leads[Lead Day] ) )
+			        ),
+			        DISTINCTCOUNTNOBLANK ( Leads[lead_id] )
+			    )
+		formatString: #,##0
+		displayFolder: Lead Conversion
+		lineageTag: bf6b0ce9-fd21-426e-9cd5-c6aa9b863aaa
+
+	/// Leads in the selected creation period that have at least one sale (acquisition cohort, not sale-date based).
+	measure 'Converted Lead Count' =
+			VAR ActivityDays = VALUES ( 'Activity Date'[Date] )
+			VAR WonLeads =
+			    IF (
+			        ISFILTERED ( 'Activity Date' ),
+			        CALCULATE (
+			            DISTINCTCOUNTNOBLANK ( Sales[lead_id] ),
+			            REMOVEFILTERS ( 'Activity Date' ),
+			            KEEPFILTERS ( TREATAS ( ActivityDays, Leads[Lead Day] ) )
+			        ),
+			        DISTINCTCOUNTNOBLANK ( Sales[lead_id] )
+			    )
+			RETURN
+			    IF ( [Total Leads] > 0, COALESCE ( WonLeads, 0 ) )
+		formatString: #,##0
+		displayFolder: Lead Conversion
+		lineageTag: 27351c0d-4985-4994-abbf-1df58531e3c0
+
+	/// Converted Lead Count / Total Leads. Blank when sliced by Agents, Properties or Sales because the lead denominator cannot be established there.
+	measure 'Lead Conversion Rate' =
+			VAR HasSalesOnlyFilter =
+			    ISFILTERED ( 'Agents' )
+			        || ISFILTERED ( 'Properties' )
+			        || ISFILTERED ( 'Sales' )
+			RETURN
+			    IF (
+			        NOT HasSalesOnlyFilter,
+			        DIVIDE ( [Converted Lead Count], [Total Leads] )
+			    )
+		formatString: 0.0%
+		displayFolder: Lead Conversion
+		lineageTag: b55323e5-daa4-44e0-a15b-da0561f51ddb
+
+	measure 'Sales Revenue EGP' = SUM ( Sales[final_sale_price] )
+		formatString: "EGP" #,##0.00
+		displayFolder: Shared
+		lineageTag: 9a605de8-b3fe-41fd-8b32-22c2df2dfd13
+
+	measure 'Completed Sales' = COALESCE ( DISTINCTCOUNTNOBLANK ( Sales[sale_id] ), 0 )
+		formatString: #,##0
+		displayFolder: Shared
+		lineageTag: 8f57d609-9128-4a71-9ac6-6ccb8b258b6e
+
+	measure 'Average Time to Sale' =
+			AVERAGEX (
+			    Sales,
+			    VAR LeadDay = RELATED ( Leads[Lead Day] )
+			    VAR SaleDay = Sales[Sale Day]
+			    RETURN
+			        IF (
+			            NOT ISBLANK ( LeadDay ) && NOT ISBLANK ( SaleDay ) && SaleDay >= LeadDay,
+			            DATEDIFF ( LeadDay, SaleDay, DAY )
+			        )
+			)
+		formatString: #,##0.0 "days"
+		displayFolder: Shared
+		lineageTag: c1b8f892-eb6b-43d4-84a0-2030ae4056a8
+
+	measure 'Funnel Leads' =
+			VAR StageName =
+			    CALCULATE ( SELECTEDVALUE ( Lead_Status_History[new_status] ), REMOVEFILTERS ( 'Activity Date' ) )
+			VAR ActivityDays = VALUES ( 'Activity Date'[Date] )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( StageName ) || StageName = "Closed Lost", BLANK (),
+			        StageName = "New", [Total Leads],
+			        StageName = "Closed Won", [Converted Lead Count],
+			        ISFILTERED ( 'Activity Date' ),
+			            CALCULATE (
+			                DISTINCTCOUNTNOBLANK ( Lead_Status_History[lead_id] ),
+			                REMOVEFILTERS ( 'Activity Date' ),
+			                KEEPFILTERS ( TREATAS ( ActivityDays, Leads[Lead Day] ) )
+			            ),
+			        DISTINCTCOUNTNOBLANK ( Lead_Status_History[lead_id] )
+			    )
+		formatString: #,##0
+		displayFolder: Lead Conversion
+		lineageTag: 15f161bc-84ef-4983-8b2f-167e3b6d17c0
+
+	measure 'Lost Leads by Reason' =
+			CALCULATE (
+			    DISTINCTCOUNTNOBLANK ( Lead_Status_History[lead_id] ),
+			    KEEPFILTERS ( Lead_Status_History[new_status] = "Closed Lost" ),
+			    KEEPFILTERS ( NOT ( Lead_Status_History[lost_reason] IN { BLANK (), "Nothing" } ) )
+			)
+		formatString: 0.00
+		displayFolder: Lead Conversion
+		lineageTag: db0bfa96-6316-4fe3-a946-d3b93d84f274
+
+	/// Marketing spend. With a Lead Date filter, spend on the same calendar days as the lead cohort; otherwise follows Activity Date and Campaigns.
+	measure 'Campaign Spend EGP' =
+			VAR CohortDays = VALUES ( 'Lead Date'[Date] )
+			RETURN
+			    IF (
+			        ISFILTERED ( 'Lead Date' ),
+			        CALCULATE (
+			            SUM ( Marketing_Spend[spend_amount_clean] ),
+			            KEEPFILTERS ( TREATAS ( CohortDays, Marketing_Spend[Spend Day] ) )
+			        ),
+			        SUM ( Marketing_Spend[spend_amount_clean] )
+			    )
+		formatString: "EGP" #,##0.00
+		displayFolder: Marketing Efficiency
+		lineageTag: bdf87814-b33a-4ab5-b017-736a9972b3c2
+
+	measure 'New Customers' =
+			CALCULATE (
+			    DISTINCTCOUNTNOBLANK ( Sales[sale_id] ),
+			    KEEPFILTERS ( Sales[First Customer Sale] = TRUE () )
+			)
+		formatString: #,##0
+		displayFolder: Marketing Efficiency
+		lineageTag: 1e12ca36-0b10-43a0-8468-37b02812040a
+
+	/// Campaign Spend EGP / Total Leads. Blank for one-sided slices (Customers, Projects, Leads, Agents, Properties, Sales, Marketing_Spend).
+	measure 'Cost per Lead' =
+			VAR OneSidedFilter =
+			    ISFILTERED ( 'Customers' )
+			        || ISFILTERED ( 'Projects' )
+			        || ISFILTERED ( 'Leads' )
+			        || ISFILTERED ( 'Agents' )
+			        || ISFILTERED ( 'Properties' )
+			        || ISFILTERED ( 'Sales' )
+			        || ISFILTERED ( 'Marketing_Spend' )
+			RETURN
+			    IF (
+			        NOT OneSidedFilter,
+			        DIVIDE ( [Campaign Spend EGP], [Total Leads] )
+			    )
+		formatString: "EGP" #,##0.00
+		displayFolder: Marketing Efficiency
+		lineageTag: 0078daa4-e563-4185-84d0-c0c80dda4644
+
+	/// Campaign Spend EGP / Converted Lead Count. Blank for one-sided slices.
+	measure 'Cost per Converted Lead' = ```
+			
+			DIVIDE(
+			    [Campaign Spend EGP],
+			    DISTINCTCOUNT(Sales[lead_id]),
+			    BLANK()
+			)
+			
+			```
+		formatString: "EGP" #,##0.00
+		displayFolder: Marketing Efficiency
+		lineageTag: 1983617b-b720-47d9-86dd-bb53eb0575b5
+
+	measure 'Total Agents' = DISTINCTCOUNTNOBLANK ( Agents[agent_id] )
+		formatString: #,##0
+		displayFolder: Sales Operations
+		lineageTag: f334deee-0ff1-4ab4-9561-847020c2f5ed
+
+	measure 'Total Interactions' = COALESCE ( DISTINCTCOUNTNOBLANK ( Interactions[interaction_id] ), 0 )
+		formatString: #,##0
+		displayFolder: Sales Operations
+		lineageTag: fc1d02fc-b150-4543-8d80-e9129dc9e57a
+
+	measure 'Total Viewings' = COALESCE ( DISTINCTCOUNTNOBLANK ( Property_Viewings[viewing_id] ), 0 )
+		formatString: #,##0
+		displayFolder: Sales Operations
+		lineageTag: a0e56498-f0ca-4baf-8445-c890e8f1808d
+
+	measure 'Viewing Attendance Rate' =
+			VAR Attended =
+			    CALCULATE ( [Total Viewings], Property_Viewings[attendance] = "Attended" )
+			VAR Resolved =
+			    CALCULATE ( [Total Viewings], Property_Viewings[attendance] IN { "Attended", "No Show" } )
+			RETURN
+			    DIVIDE ( Attended, Resolved )
+		formatString: 0.0%
+		displayFolder: Sales Operations
+		lineageTag: 0055a4bc-12d3-4432-8e85-ce4e4d94bc3c
+
+	measure 'Assigned Lead Conversion Rate' =
+			VAR EligibleAssignments =
+			    FILTER (
+			        Lead_Assignments,
+			        NOT ISBLANK ( Lead_Assignments[lead_id] )
+			            && NOT ISBLANK ( Lead_Assignments[agent_id] )
+			            && NOT ISBLANK ( Lead_Assignments[Assignment Day] )
+			    )
+			VAR Deals =
+			    CALCULATETABLE (
+			        SUMMARIZE ( Sales, Sales[lead_id], Sales[agent_id], Sales[Sale Day] ),
+			        REMOVEFILTERS ( 'Activity Date' )
+			    )
+			VAR WonAssignments =
+			    FILTER (
+			        EligibleAssignments,
+			        VAR AssignedLead = Lead_Assignments[lead_id]
+			        VAR AssignedAgent = Lead_Assignments[agent_id]
+			        VAR StartDay = Lead_Assignments[Assignment Day]
+			        VAR EndDay = Lead_Assignments[Assignment End Day]
+			        RETURN
+			            NOT ISEMPTY (
+			                FILTER (
+			                    Deals,
+			                    Sales[lead_id] = AssignedLead && Sales[agent_id] = AssignedAgent
+			                        && Sales[Sale Day] >= StartDay
+			                        && ( ISBLANK ( EndDay ) || Sales[Sale Day] <= EndDay )
+			                )
+			            )
+			    )
+			VAR AssignedCount =
+			    COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( EligibleAssignments, "LeadKey", Lead_Assignments[lead_id] ) ) )
+			VAR WonCount =
+			    COUNTROWS ( DISTINCT ( SELECTCOLUMNS ( WonAssignments, "LeadKey", Lead_Assignments[lead_id] ) ) )
+			RETURN
+			    DIVIDE ( COALESCE ( WonCount, 0 ), AssignedCount )
+		formatString: 0.0%
+		displayFolder: Sales Operations
+		lineageTag: e685e118-c69c-4f84-9697-4b3a204f0ac3
+
+	measure 'Time to First Contact Hours' =
+			VAR VisibleContacts =
+			    CALCULATETABLE (
+			        SUMMARIZE (
+			            Interactions,
+			            Leads[lead_id],
+			            Leads[Lead Day],
+			            Leads[created_datetime],
+			            "@VisibleAt", MIN ( Interactions[interaction_datetime] )
+			        ),
+			        KEEPFILTERS ( Interactions[interaction_type] IN { "Call", "WhatsApp", "Email", "SMS" } )
+			    )
+			RETURN
+			    AVERAGEX (
+			        VisibleContacts,
+			        VAR LeadKey = Leads[lead_id]
+			        VAR LeadDay = Leads[Lead Day]
+			        VAR RawStamp = TRIM ( Leads[created_datetime] )
+			        VAR ColonAt = SEARCH ( ":", RawStamp, 1, 0 )
+			        VAR ClockPart =
+			            IF (
+			                ColonAt > 0,
+			                IFERROR (
+			                    TIMEVALUE ( TRIM ( MID ( RawStamp, MAX ( 1, ColonAt - 2 ), LEN ( RawStamp ) ) ) ),
+			                    BLANK ()
+			                ),
+			                IFERROR ( MOD ( VALUE ( RawStamp ), 1 ), BLANK () )
+			            )
+			        VAR CreatedAt = LeadDay + ClockPart
+			        VAR FirstAt =
+			            CALCULATE (
+			                MIN ( Interactions[interaction_datetime] ),
+			                REMOVEFILTERS ( Interactions ),
+			                TREATAS ( { LeadKey }, Interactions[lead_id] ),
+			                Interactions[interaction_type] IN { "Call", "WhatsApp", "Email", "SMS" }
+			            )
+			        RETURN
+			            IF (
+			                NOT ISBLANK ( LeadKey ) && NOT ISBLANK ( LeadDay ) && NOT ISBLANK ( ClockPart )
+			                    && NOT ISBLANK ( FirstAt ) && FirstAt = [@VisibleAt]
+			                    && ROUND ( ( FirstAt - CreatedAt ) * 86400, 0 ) >= 0,
+			                ROUND ( ( FirstAt - CreatedAt ) * 86400, 0 ) / 3600
+			            )
+			    )
+		formatString: #,##0.0 "hrs"
+		displayFolder: Sales Operations
+		lineageTag: d5abce33-bcc9-42ef-b08f-233746de2e2f
+
+	/// Campaign Spend EGP / first-time buyers. Blank under Lead Date and one-sided slices.
+	measure 'Marketing CAC' = [total marketing spend]/COUNT(Customers[customer_id])
+		formatString: "EGP" #,##0.00
+		displayFolder: Marketing Efficiency
+		lineageTag: fad1b578-3677-418c-8b71-dbdd0890156e
+
+	measure 'total marketing spend' = SUM(Marketing_Spend[spend_amount_clean])
+		formatString: #,0.00
+		displayFolder: Marketing
+		lineageTag: f61d59ae-84f8-49fb-a04e-dca4c0f3ab3f
+
+	measure 'planned budget' = SUM(Campaigns[planned_budget])
+		formatString: 0.00
+		displayFolder: Marketing
+		lineageTag: 3b77a0ce-2f9f-4e4e-9e54-31e0fcd40878
+
+	measure 'Campaign Revenue' = CALCULATE(SUM('Sales'[final_sale_price]),REMOVEFILTERS('Activity Date'))
+		formatString: #,0.00
+		displayFolder: Marketing
+		lineageTag: 244fc93e-55bf-4658-9f35-493236e7b2de
+
+	measure 'Target Budget' = SUM('Campaigns'[planned_budget])
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		displayFolder: Marketing
+		lineageTag: b55116b1-3059-4452-94f9-f762dd3f85a3
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Budget Used %' = [Total Marketing Spend]/[Target Budget]
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Marketing
+		lineageTag: 472bb036-2190-4b2c-a322-568c45ca5487
+
+	measure 'Conversion Rate' = DISTINCTCOUNT(Sales[sale_id])/[Total Leads]
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Marketing
+		lineageTag: 69cc3460-4674-47de-a0c3-1fa3eed3e51a
+
+	measure 'Cost per Lead.' = [Total Marketing Spend]/DISTINCTCOUNT(Leads[lead_id])
+		formatString: #,0.00
+		displayFolder: Marketing
+		lineageTag: 27f809dc-728e-46bc-bf53-21c5da4b228c
+
+	measure 'Campaign ROAS' = [Campaign Revenue]/[total marketing spend]
+		displayFolder: Marketing
+		lineageTag: 8740ab5b-7215-436c-859c-60e903f25e32
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Cost per converted lead.' = [Total Marketing Spend]/DISTINCTCOUNT(Sales[sale_id])
+		formatString: 0.00
+		displayFolder: Marketing
+		lineageTag: c739fed8-05b2-4630-9617-4a12ac162714
+
+	measure 'Lead conversion rate.' = DISTINCTCOUNT(Sales[sale_id])/DISTINCTCOUNT(Leads[lead_id])
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Marketing
+		lineageTag: 78ae3f57-be72-442a-9248-4b3b6575eb38
+
+	measure 'Converted Lead Count.' = SUM(Sales[sale_id])
+		formatString: 0
+		displayFolder: Marketing
+		lineageTag: 5a25016c-d274-49cd-82d2-06af87c1a51e
+
+	measure 'Total Lead.' = DISTINCTCOUNT(Leads[lead_id])
+		formatString: 0
+		displayFolder: Marketing
+		lineageTag: c19f83c9-5034-41bf-b56c-68237ed3477e
+
+	measure 'Total Impressions' = SUM('Marketing_Spend'[impressions])
+		formatString: 0
+		displayFolder: Marketing
+		lineageTag: e0365e23-eda4-4ff2-ab27-e11f83ebda23
+
+	measure 'Total Clicks' = SUM('Marketing_Spend'[clicks])
+		formatString: 0
+		displayFolder: Marketing
+		lineageTag: 5d9a0ef6-7240-4c54-aee3-b277db50757f
+
+	measure CTR = [Total Clicks]/[Total Impressions]
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Marketing
+		lineageTag: b8d746a1-da6a-4cb3-bf97-e1c83c8a3305
+
+	measure 'Cost per Click' = [Total Marketing Spend]/[Total Clicks]
+		formatString: #,0.00
+		displayFolder: Marketing
+		lineageTag: 2d4175df-19bc-4296-9f4a-403d6e657ec6
+
+	measure 'Followups per Lead' = DIVIDE([Total Interactions], [Leads Count])
+		displayFolder: Lead Conversion
+		lineageTag: 5b0a4218-b354-467f-ba15-0201f1c8b696
+
+	measure 'Leads Count' = CALCULATE(COUNTROWS(Leads)) + 0
+		formatString: 0
+		displayFolder: Lead Conversion
+		lineageTag: 264c0c61-1cef-4444-be23-7f3acaac7df7
+
+	measure Measure
+		displayFolder: Marketing
+		lineageTag: 64678f53-f49f-4518-aca4-64dea85ecdf0
+
+		annotation 43dbc3e8-3a1c-4b6f-9923-b49ff7d6691c = True
+
+	measure response_hours = ```
+			
+			AVERAGEX(
+			    VALUES(Leads[lead_id]),
+			    VAR FirstContact =
+			        CALCULATE(
+			            MIN(Interactions[interaction_datetime]),
+			            Interactions[direction] = "Outbound"
+			        )
+			    VAR CreatedRaw =
+			        CALCULATE(
+			            SELECTEDVALUE(Leads[created_datetime])
+			        )
+			    VAR CreatedDateValue =
+			        IFERROR(VALUE(CreatedRaw), BLANK())
+			    VAR ParsedCreatedDate =
+			        IF(
+			            NOT ISBLANK(CreatedDateValue)
+			                && CreatedDateValue > 0
+			                && CreatedDateValue <= 2958465,
+			            DATE(1899, 12, 30) + CreatedDateValue,
+			            BLANK()
+			        )
+			    RETURN
+			        IF(
+			            NOT ISBLANK(FirstContact)
+			                && NOT ISBLANK(ParsedCreatedDate)
+			                && FirstContact >= ParsedCreatedDate,
+			            DATEDIFF(
+			                ParsedCreatedDate,
+			                FirstContact,
+			                MINUTE
+			            ) / 60,
+			            BLANK()
+			        )
+			)
+			
+			```
+		displayFolder: Lead Conversion
+		lineageTag: c68c95b4-51b0-4807-ab0f-2ad562da3291
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Sales Count' = COALESCE(DISTINCTCOUNTNOBLANK(Sales[sale_id]), 0)
+		formatString: 0
+		displayFolder: Sales Operations
+		lineageTag: f7c669d7-2af0-4b4c-87c8-477815b5f846
+
+	measure 'Converted Leads' = CALCULATE(DISTINCTCOUNTNOBLANK(Sales[lead_id]), REMOVEFILTERS('Activity Date'))
+		formatString: 0
+		displayFolder: Lead Conversion
+		lineageTag: 48177b76-2c10-430e-aa0f-7bd4784a6032
+
+	measure 'LC Avg Days to First Sale' =
+			AVERAGEX(
+			    VALUES(Leads[lead_id]),
+			    VAR Entered = CALCULATE(MIN(Leads[Lead Day]))
+			    VAR FirstSale = CALCULATE(MIN(Sales[Sale Day]), REMOVEFILTERS('Activity Date'))
+			    RETURN IF(NOT ISBLANK(Entered) && NOT ISBLANK(FirstSale) && FirstSale >= Entered, DATEDIFF(Entered, FirstSale, DAY))
+			)
+		formatString: " 0.00 ""days"""
+		displayFolder: Lead Conversion
+		lineageTag: 76db0df6-2e14-4367-a906-9b9046a3a3ce
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'LC Leads Reaching Status' = CALCULATE(DISTINCTCOUNTNOBLANK(Lead_Status_History[lead_id]), REMOVEFILTERS('Activity Date'))
+		formatString: 0
+		displayFolder: Lead Conversion
+		lineageTag: fae69573-f340-480d-8481-8d78f66d2c1b
+
+	measure 'LC Converted Leads' = CALCULATE(DISTINCTCOUNTNOBLANK(Sales[lead_id]), REMOVEFILTERS('Activity Date'))
+		formatString: 0
+		displayFolder: Lead Conversion
+		lineageTag: 0a20d88a-68e1-409f-b535-1fd2824ce261
+
+	measure 'LC Lost Leads by Reason' =
+			CALCULATE(DISTINCTCOUNTNOBLANK(Lead_Status_History[lead_id]), REMOVEFILTERS('Activity Date'),
+			 KEEPFILTERS(Leads[lead_status] = "Closed Lost"),
+			 KEEPFILTERS(Lead_Status_History[new_status] = "Closed Lost"),
+			 KEEPFILTERS(NOT(Lead_Status_History[lost_reason] IN {BLANK(), "Nothing", ""})))
+		formatString: 0
+		displayFolder: Lead Conversion
+		lineageTag: 9edde846-f8e0-4ac2-8184-66f392e59b0b
+
+	measure 'SP Average Sale Price' = AVERAGE(Sales[final_sale_price])
+		formatString: "EGP" #,##0.00
+		displayFolder: Sales Operations
+		lineageTag: 365e9003-686a-4961-8431-c17a48f108bb
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'SP Average Discount Rate' = AVERAGEX(FILTER(Sales, NOT ISBLANK(Sales[list_price_at_sale]) && Sales[list_price_at_sale] > 0 && NOT ISBLANK(Sales[final_sale_price])), DIVIDE(Sales[list_price_at_sale] - Sales[final_sale_price], Sales[list_price_at_sale]))
+		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: Sales Operations
+		lineageTag: f164d518-dd98-451b-a8bd-c765e81edc93
+
+	measure 'SP Total Commission' = SUM(Sales[commission_amount])
+		formatString: "EGP" #,##0.00
+		displayFolder: Sales Operations
+		lineageTag: c7a5156c-170a-48ee-914b-60482372f932
+
+		annotation PBI_FormatHint = {"isCustom":true}
+
+	measure 'SP Listed Price' = SUM(Sales[list_price_at_sale])
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		displayFolder: Sales Operations
+		lineageTag: 21e05d47-dabd-40e2-8f9a-82d86c4fb6d6
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	partition measure = m
+		mode: import
+		source =
+				let
+				    measure = #table(type table [Anchor = Int64.Type], {}),
+				    #"Removed Columns" = Table.RemoveColumns(measure,{"Anchor"})
+				in
+				    #"Removed Columns"
+

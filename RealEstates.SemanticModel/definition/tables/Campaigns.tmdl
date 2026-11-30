@@ -1,0 +1,107 @@
+table Campaigns
+	lineageTag: 30732571-efc0-4613-a80c-5f05d19272cd
+
+	column campaign_id
+		dataType: string
+		lineageTag: c559901f-d3b4-419b-bd60-d0bdebf4d40b
+		summarizeBy: none
+		sourceColumn: campaign_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column source
+		dataType: string
+		lineageTag: 4306a5a0-caca-4bc5-8fe3-10cfe564a8ed
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	column campaign_name
+		dataType: string
+		lineageTag: d2d795e9-1cf6-4415-ac0f-8991aace42da
+		summarizeBy: none
+		sourceColumn: campaign_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column campaign_type
+		dataType: string
+		lineageTag: d23c14d2-d547-4745-9e12-306fb77fe1dc
+		summarizeBy: none
+		sourceColumn: campaign_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column target_audience
+		dataType: string
+		lineageTag: 7733f145-7a96-4ac5-8aa7-4d7b409f16cb
+		summarizeBy: none
+		sourceColumn: target_audience
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: ca7dae33-c5d7-461c-840e-7db0290970c8
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 47270782-b4ee-4a9f-8829-8d7b7a0dad88
+		summarizeBy: none
+		sourceColumn: end_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column planned_budget
+		dataType: decimal
+		formatString: "EGP" #,0
+		lineageTag: ef6f1f63-8149-4edf-856e-1977acc0d73e
+		summarizeBy: sum
+		sourceColumn: planned_budget
+
+		annotation SummarizationSetBy = Automatic
+
+	column promoted_project_id
+		dataType: string
+		isHidden
+		lineageTag: e2db1864-0de5-4a3e-96c1-e2f66c0d2b1f
+		summarizeBy: none
+		sourceColumn: promoted_project_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Duration_Days =
+			DATEDIFF(
+			    Campaigns[start_date],
+			    Campaigns[end_date],
+			    DAY
+			)
+		formatString: 0
+		lineageTag: 8c50510b-0944-4fcc-89c9-25a213d205f2
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Campaigns = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(FilePath), true, false),
+				    Campaigns_Sheet = Source{[Item="Campaigns",Kind="Sheet"]}[Data],
+				    #"Changed Type" = Table.TransformColumnTypes(Campaigns_Sheet,{{"planned_budget", Currency.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

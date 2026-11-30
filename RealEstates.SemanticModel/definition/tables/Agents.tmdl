@@ -1,0 +1,98 @@
+table Agents
+	lineageTag: 86f3d3cc-e3d7-48e7-8402-abf4c522f31c
+
+	column agent_id
+		dataType: string
+		isHidden
+		lineageTag: 6c5e5adc-42fb-4f39-8061-35cf1013fca3
+		summarizeBy: none
+		sourceColumn: agent_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column agent_name
+		dataType: string
+		lineageTag: 5ee1ea1f-965b-4a64-a3e7-6175a9b93a8f
+		summarizeBy: none
+		sourceColumn: agent_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column team
+		dataType: string
+		lineageTag: 9684911e-2aa6-4da0-b430-3b1a44114de7
+		summarizeBy: none
+		sourceColumn: team
+
+		annotation SummarizationSetBy = Automatic
+
+	column branch
+		dataType: string
+		lineageTag: 4141a784-4a50-4293-8d6e-895583fea3dd
+		summarizeBy: none
+		sourceColumn: branch
+
+		annotation SummarizationSetBy = Automatic
+
+	column role
+		dataType: string
+		lineageTag: ba53bcc4-8d40-4f54-aa81-310e7c97e56d
+		summarizeBy: none
+		sourceColumn: role
+
+		annotation SummarizationSetBy = Automatic
+
+	column seniority
+		dataType: string
+		lineageTag: 4bb0a506-b1f7-4a64-8ba9-209785e0a444
+		summarizeBy: none
+		sourceColumn: seniority
+
+		annotation SummarizationSetBy = Automatic
+
+	column hire_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 0729aae5-7472-45de-a3c6-64b458aee344
+		summarizeBy: none
+		sourceColumn: hire_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column termination_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 2161e9fb-5c6d-48db-a6f8-5e9653fd228d
+		summarizeBy: none
+		sourceColumn: termination_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column agent_label = Agents[agent_name] & " (" & Agents[agent_id] & ")"
+		lineageTag: d8732d85-c51f-43ae-86b0-426fa078c582
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Agents = m
+		mode: import
+		queryGroup: Eslam
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(FilePath), null, true),
+				    Agents_Sheet = Source{[Item="Agents",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Agents_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"agent_id", type text}, {"agent_name", type text}, {"team", type text}, {"branch", type text}, {"role", type text}, {"seniority", type text}, {"hire_date", type date}, {"termination_date", type date}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

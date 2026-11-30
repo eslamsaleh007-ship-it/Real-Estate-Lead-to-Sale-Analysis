@@ -1,0 +1,79 @@
+table Customers
+	lineageTag: b8089354-5fa5-4ee3-98c7-e40d8169586c
+
+	column customer_id
+		dataType: string
+		lineageTag: 94ef83e2-ea91-4b08-9f31-a7a29be840af
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column age
+		dataType: string
+		lineageTag: c8ecf401-b5bb-430b-aadf-feba3ba99e67
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column gender
+		dataType: string
+		lineageTag: aec57b27-22cc-47f5-a228-07a11a468921
+		summarizeBy: none
+		sourceColumn: gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column governorate
+		dataType: string
+		lineageTag: ec8b4bd0-6042-49aa-b286-ccc495a498fd
+		summarizeBy: none
+		sourceColumn: governorate
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: c2c2c129-9053-4f07-9587-ab2a5e2219a6
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column occupation
+		dataType: string
+		lineageTag: 70ed45e0-92f1-4110-9fb8-eddd1cc10565
+		summarizeBy: none
+		sourceColumn: occupation
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_created_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0a1a51df-c3c3-4dda-820d-5e1038080e4a
+		summarizeBy: none
+		sourceColumn: customer_created_date
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Customers = m
+		mode: import
+		queryGroup: Eslam
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(FilePath), null, true),
+				    Customers_Sheet = Source{[Item="Customers",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Customers_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"customer_id", type text}, {"age", type text}, {"gender", type text}, {"governorate", type text}, {"country", type text}, {"occupation", type text}, {"customer_created_date", type datetime}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type","القاهرة","Cairo",Replacer.ReplaceText,{"governorate"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","cairo","Cairo",Replacer.ReplaceText,{"governorate"}),
+				    #"Trimmed Text" = Table.TransformColumns(#"Replaced Value1",{{"governorate", Text.Trim, type text}})
+				in
+				    #"Trimmed Text"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

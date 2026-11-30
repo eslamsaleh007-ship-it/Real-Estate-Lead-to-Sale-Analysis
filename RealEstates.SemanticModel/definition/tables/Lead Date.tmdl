@@ -1,0 +1,47 @@
+table 'Lead Date'
+	lineageTag: 9137a17c-fb49-4bcb-9162-10f7df2548bd
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-MM-dd
+		lineageTag: 4cf0e9c0-8a25-4355-9c8b-95bbd4303113
+		summarizeBy: none
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		lineageTag: 8abece77-0a56-4e7a-ae5d-bc3a786a8a6e
+		summarizeBy: none
+		sourceColumn: [Year]
+
+	column 'Month No'
+		dataType: int64
+		isHidden
+		lineageTag: a12083cd-1736-4600-b1c6-2ead9abab9a8
+		summarizeBy: none
+		sourceColumn: [Month No]
+
+	column Month
+		dataType: string
+		lineageTag: 674385b6-97bb-4bdf-a3c0-450087cb0208
+		summarizeBy: none
+		sourceColumn: [Month]
+		sortByColumn: 'Month No'
+
+	column 'Year Month'
+		dataType: string
+		lineageTag: 7a71f0ab-6079-4953-8226-eba98847b014
+		summarizeBy: none
+		sourceColumn: [Year Month]
+
+	partition 'Lead Date' = calculated
+		mode: import
+		source =
+				VAR FirstDay = MINX({MIN('Leads'[Lead Day])}, [Value])
+				VAR LastDay = MAXX({MAX('Leads'[Lead Day])}, [Value])
+				RETURN ADDCOLUMNS(
+				    CALENDAR(DATE(YEAR(FirstDay), 1, 1), DATE(YEAR(LastDay), 12, 31)),
+				    "Year", YEAR([Date]), "Month No", MONTH([Date]), "Month", FORMAT([Date], "MMM"), "Year Month", FORMAT([Date], "yyyy-MM"))
+

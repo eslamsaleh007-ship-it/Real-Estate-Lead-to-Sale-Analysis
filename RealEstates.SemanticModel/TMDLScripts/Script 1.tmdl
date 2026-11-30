@@ -1,0 +1,48 @@
+createOrReplace
+	ref table 'measure'
+		measure 'Lead Conversion Rate' =
+				VAR HasSalesOnlyFilter =
+				    ISFILTERED ( 'Agents' )
+				        || ISFILTERED ( 'Properties' )
+				        || ISFILTERED ( 'Sales' )
+				RETURN
+				    IF (
+				        NOT HasSalesOnlyFilter,
+				        DIVIDE ( [Converted Lead Count], [Total Leads] )
+				    )
+			formatString: 0.0%
+			displayFolder: Lead Conversion
+
+		measure 'Cost per Lead' =
+				VAR OneSidedFilter =
+				    ISFILTERED ( 'Customers' )
+				        || ISFILTERED ( 'Projects' )
+				        || ISFILTERED ( 'Leads' )
+				        || ISFILTERED ( 'Agents' )
+				        || ISFILTERED ( 'Properties' )
+				        || ISFILTERED ( 'Sales' )
+				        || ISFILTERED ( 'Marketing_Spend' )
+				RETURN
+				    IF (
+				        NOT OneSidedFilter,
+				        DIVIDE ( [Campaign Spend EGP], [Total Leads] )
+				    )
+			formatString: "EGP" #,##0.00
+			displayFolder: Marketing Efficiency
+
+		measure 'Cost per Converted Lead' =
+				VAR OneSidedFilter =
+				    ISFILTERED ( 'Customers' )
+				        || ISFILTERED ( 'Projects' )
+				        || ISFILTERED ( 'Leads' )
+				        || ISFILTERED ( 'Agents' )
+				        || ISFILTERED ( 'Properties' )
+				        || ISFILTERED ( 'Sales' )
+				        || ISFILTERED ( 'Marketing_Spend' )
+				RETURN
+				    IF (
+				        NOT OneSidedFilter,
+				        DIVIDE ( [Campaign Spend EGP], [Converted Lead Count] )
+				    )
+			formatString: "EGP" #,##0.00
+			displayFolder: Marketing Efficiency

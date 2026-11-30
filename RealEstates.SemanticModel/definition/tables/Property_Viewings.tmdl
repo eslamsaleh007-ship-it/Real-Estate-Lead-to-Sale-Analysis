@@ -1,0 +1,123 @@
+table Property_Viewings
+	lineageTag: 81d464c0-f7f2-4630-9c20-29a4ed06630a
+
+	column viewing_id
+		dataType: string
+		lineageTag: 3351c4bb-d717-477e-a427-6ce065aafb33
+		summarizeBy: none
+		sourceColumn: viewing_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_id
+		dataType: string
+		isHidden
+		lineageTag: 7b039349-94d1-4d0e-8d4e-8ca88970a304
+		summarizeBy: none
+		sourceColumn: lead_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column property_id
+		dataType: string
+		isHidden
+		lineageTag: 5a7226b9-2eb0-4e63-8fff-1bec2005e1f3
+		summarizeBy: none
+		sourceColumn: property_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column agent_id
+		dataType: string
+		isHidden
+		lineageTag: b9ef8592-b7ef-4f84-a581-0f299f1bfe97
+		summarizeBy: none
+		sourceColumn: agent_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column scheduled_datetime
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 9b48dcab-2256-4d26-9170-444af915ab47
+		summarizeBy: none
+		sourceColumn: scheduled_datetime
+
+		annotation SummarizationSetBy = Automatic
+
+	column viewing_datetime
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: bf6b51ad-0748-480d-82fc-e159b0d9b1ef
+		summarizeBy: none
+		sourceColumn: viewing_datetime
+
+		annotation SummarizationSetBy = Automatic
+
+	column viewing_type
+		dataType: string
+		lineageTag: 466305cd-a3fd-49df-b325-c06d43c4279d
+		summarizeBy: none
+		sourceColumn: viewing_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column attendance
+		dataType: string
+		lineageTag: c6c929d8-394a-4f9e-bd18-177298d30319
+		summarizeBy: none
+		sourceColumn: attendance
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_reaction
+		dataType: string
+		lineageTag: 8be9efce-00b4-45df-8fdd-a5aee705b403
+		summarizeBy: none
+		sourceColumn: lead_reaction
+
+		annotation SummarizationSetBy = Automatic
+
+	column duration_minutes
+		dataType: int64
+		formatString: 0
+		lineageTag: e19411a8-ca24-4c9b-ad18-1ab0ef10c62b
+		summarizeBy: sum
+		sourceColumn: duration_minutes
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Scheduled Day' = IF(NOT ISBLANK('Property_Viewings'[scheduled_datetime]), DATE(YEAR('Property_Viewings'[scheduled_datetime]), MONTH('Property_Viewings'[scheduled_datetime]), DAY('Property_Viewings'[scheduled_datetime])))
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: bfb4f6f3-b0cf-497e-acf4-f45afd3a5efb
+		summarizeBy: none
+
+	column 'Viewing Day' = IF(NOT ISBLANK('Property_Viewings'[viewing_datetime]), DATE(YEAR('Property_Viewings'[viewing_datetime]), MONTH('Property_Viewings'[viewing_datetime]), DAY('Property_Viewings'[viewing_datetime])))
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: 258e8d5c-63ed-4aba-a38f-c4ef5f474bd7
+		summarizeBy: none
+
+	partition Property_Viewings = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(FilePath), null, true),
+				    Property_Viewings_Sheet = Source{[Item="Property_Viewings",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Property_Viewings_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"viewing_id", type text}, {"lead_id", type text}, {"property_id", type text}, {"agent_id", type text}, {"scheduled_datetime", type any}, {"viewing_datetime", type any}, {"viewing_type", type text}, {"attendance", type text}, {"lead_reaction", type text}, {"duration_minutes", Int64.Type}}),
+				    #"Changed Type with Locale" = Table.TransformColumnTypes(#"Changed Type", {{"scheduled_datetime", type datetime}}, "en-GB"),
+				    #"Changed Type with Locale1" = Table.TransformColumnTypes(#"Changed Type with Locale", {{"viewing_datetime", type datetime}}, "en-GB"),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type with Locale1","attended","Attended",Replacer.ReplaceText,{"attendance"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","No","No Show",Replacer.ReplaceValue,{"attendance"}),
+				    #"Replaced Value2" = Table.ReplaceValue(#"Replaced Value1","Yes","Attended",Replacer.ReplaceText,{"attendance"})
+				in
+				    #"Replaced Value2"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

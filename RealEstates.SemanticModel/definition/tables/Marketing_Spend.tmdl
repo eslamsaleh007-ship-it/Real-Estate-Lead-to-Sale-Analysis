@@ -1,0 +1,124 @@
+table Marketing_Spend
+	lineageTag: 7f5fd6d4-4f76-4f69-b3f1-56a3b77ae1ab
+
+	column spend_id
+		dataType: string
+		lineageTag: 57d339a5-6b59-43fb-af10-8002f9bdf4f5
+		summarizeBy: none
+		sourceColumn: spend_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column campaign_id
+		dataType: string
+		isHidden
+		lineageTag: ed1453e4-5421-45e5-a728-685a6edd5cef
+		summarizeBy: none
+		sourceColumn: campaign_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column spend_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: b609e2c4-2ca6-4fdf-b590-402a21cbc455
+		summarizeBy: none
+		sourceColumn: spend_date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column spend_category
+		dataType: string
+		lineageTag: 7390dfbb-4462-415c-8209-6811f0ee022e
+		summarizeBy: none
+		sourceColumn: spend_category
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column impressions
+		dataType: int64
+		formatString: 0
+		lineageTag: 5972a456-16cc-4bf7-9182-d51266e5b80b
+		summarizeBy: sum
+		sourceColumn: impressions
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column clicks
+		dataType: int64
+		formatString: 0
+		lineageTag: 262ecbec-b95e-418c-a7fc-d7b8a5464c3e
+		summarizeBy: sum
+		sourceColumn: clicks
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column sale_id
+		dataType: string
+		isHidden
+		lineageTag: 2fd1cfc2-c74a-41d1-bdaa-a1f708f7d495
+		summarizeBy: none
+		sourceColumn: sale_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column spend_amount_clean
+		dataType: decimal
+		formatString: "EGP" #,0
+		lineageTag: c18d458f-08fb-4316-851d-893851923679
+		summarizeBy: sum
+		sourceColumn: spend_amount_clean
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Spend Day' = IF(NOT ISBLANK('Marketing_Spend'[spend_date]), DATE(YEAR('Marketing_Spend'[spend_date]), MONTH('Marketing_Spend'[spend_date]), DAY('Marketing_Spend'[spend_date])))
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 5e21de5b-b4c4-47a3-87ec-f61a9f52b766
+		summarizeBy: none
+
+		changedProperty = IsHidden
+
+	partition Marketing_Spend = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(FilePath), true, false),
+				    Marketing_Spend_Sheet = Source{[Item="Marketing_Spend",Kind="Sheet"]}[Data],
+				    #"Changed Type with Locale" = Table.TransformColumnTypes(Marketing_Spend_Sheet, {{"spend_date", type datetime}}, "en-GB"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Changed Type with Locale",{{"spend_amount", type text}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type","EGP","",Replacer.ReplaceText,{"spend_amount"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Replaced Value",{{"spend_amount", Currency.Type}, {"impressions", Int64.Type}, {"clicks", Int64.Type}}),
+				    #"Merged Queries" = Table.NestedJoin(#"Changed Type1", {"spend_category"}, AVG, {"spend_category"}, "AVG", JoinKind.LeftOuter),
+				    #"Expanded AVG" = Table.ExpandTableColumn(#"Merged Queries", "AVG", {"AVG"}, {"AVG.1"}),
+				    #"Added Custom" = Table.AddColumn(#"Expanded AVG", "spend_amount_clean", each if [spend_amount] = null
+				then [AVG.1]
+				else [spend_amount]),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom",{{"spend_amount_clean", Currency.Type}}),
+				    #"Reordered Columns" = Table.ReorderColumns(#"Changed Type2",{"spend_id", "campaign_id", "spend_date", "spend_category", "spend_amount", "spend_amount_clean", "impressions", "clicks", "sale_id", "AVG.1"}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Reordered Columns",{"spend_amount", "AVG.1"})
+				in
+				    #"Removed Columns"
+
+	changedProperty = IsHidden
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
