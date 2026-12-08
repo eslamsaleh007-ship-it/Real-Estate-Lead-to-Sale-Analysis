@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "978dce7e78cf9a69a156",
   "position": {
-    "x": 240,
-    "y": 785,
+    "x": 240.77170418006429,
+    "y": 785.59485530546624,
     "z": 3000,
-    "height": 267.5,
-    "width": 557.5,
+    "height": 283.9871382636656,
+    "width": 557.17041800643085,
     "tabOrder": 3000
   },
   "visual": {
@@ -42,11 +42,11 @@
                       "Entity": "measure"
                     }
                   },
-                  "Property": "Campaign Revenue"
+                  "Property": "Campaign Rev"
                 }
               },
-              "queryRef": "measure.Campaign Revenue",
-              "nativeQueryRef": "Campaign Revenue"
+              "queryRef": "measure.Campaign Rev",
+              "nativeQueryRef": "Campaign Rev"
             }
           ]
         }
@@ -61,7 +61,7 @@
                     "Entity": "measure"
                   }
                 },
-                "Property": "Campaign Revenue"
+                "Property": "Campaign Rev"
               }
             },
             "direction": "Descending"

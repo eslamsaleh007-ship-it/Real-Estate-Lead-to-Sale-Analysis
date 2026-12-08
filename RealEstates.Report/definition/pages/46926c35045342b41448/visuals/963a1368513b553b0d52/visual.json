@@ -32,6 +32,24 @@
             }
           ]
         },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "measure"
+                    }
+                  },
+                  "Property": "Conversion Rate"
+                }
+              },
+              "queryRef": "measure.Conversion Rate",
+              "nativeQueryRef": "Conversion Rate"
+            }
+          ]
+        },
         "Y": {
           "projections": [
             {
@@ -45,7 +63,7 @@
                   "Property": "Cost per Converted Lead"
                 }
               },
-              "queryRef": "measure.Cost per Converted Lead",
+              "queryRef": "measure.Cost per Converted Lead.",
               "nativeQueryRef": "Cost per Converted Lead"
             }
           ]

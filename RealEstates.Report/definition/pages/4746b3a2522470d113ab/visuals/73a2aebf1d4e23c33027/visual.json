@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Campaigns"
+                      "Entity": "Projects"
                     }
                   },
-                  "Property": "source"
+                  "Property": "area"
                 }
               },
-              "queryRef": "Campaigns.source",
-              "nativeQueryRef": "source",
+              "queryRef": "Projects.area",
+              "nativeQueryRef": "area",
               "active": true
             }
           ]

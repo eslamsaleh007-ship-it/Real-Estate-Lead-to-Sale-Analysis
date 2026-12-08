@@ -4,7 +4,7 @@
     {
       "ordinal": 0,
       "scrollPosition": {
-        "x": 52.780646212936496,
+        "x": 480.18192385940148,
         "y": 0
       },
       "nodes": [
@@ -205,7 +205,7 @@
         }
       ],
       "name": "All tables",
-      "zoomValue": 28.419508051274128,
+      "zoomValue": 79.553182037700068,
       "pinKeyFieldsToTop": false,
       "showExtraHeaderInfo": false,
       "hideKeyFieldsWhenCollapsed": false,

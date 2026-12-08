@@ -23,11 +23,11 @@
                       "Entity": "measure"
                     }
                   },
-                  "Property": "Cost per Lead."
+                  "Property": "Cost per Lead"
                 }
               },
               "queryRef": "measure.Cost per Lead.",
-              "nativeQueryRef": "Cost per Lead."
+              "nativeQueryRef": "Cost per Lead"
             }
           ]
         }
@@ -42,7 +42,7 @@
                     "Entity": "measure"
                   }
                 },
-                "Property": "Cost per Lead."
+                "Property": "Cost per Lead"
               }
             },
             "direction": "Descending"

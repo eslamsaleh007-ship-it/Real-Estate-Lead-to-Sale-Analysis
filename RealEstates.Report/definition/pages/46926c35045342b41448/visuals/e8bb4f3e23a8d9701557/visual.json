@@ -42,11 +42,11 @@
                       "Entity": "measure"
                     }
                   },
-                  "Property": "Cost per Lead."
+                  "Property": "Cost per Lead"
                 }
               },
               "queryRef": "measure.Cost per Lead.",
-              "nativeQueryRef": "Cost per Lead."
+              "nativeQueryRef": "Cost per Lead"
             }
           ]
         },
@@ -78,11 +78,11 @@
                       "Entity": "measure"
                     }
                   },
-                  "Property": "Cost per Lead."
+                  "Property": "Cost per Lead"
                 }
               },
               "queryRef": "measure.Cost per Lead.",
-              "nativeQueryRef": "Cost per Lead."
+              "nativeQueryRef": "Cost per Lead"
             }
           ]
         }
@@ -265,7 +265,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
@@ -284,6 +284,20 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            },
+            "enableValueDataLabel": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "2L"
                 }
               }
             }

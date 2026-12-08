@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Leads"
+                      "Entity": "Projects"
                     }
                   },
-                  "Property": "lead_status"
+                  "Property": "project_name"
                 }
               },
-              "queryRef": "Leads.lead_status",
-              "nativeQueryRef": "lead_status",
+              "queryRef": "Projects.project_name",
+              "nativeQueryRef": "project_name",
               "active": true
             }
           ]

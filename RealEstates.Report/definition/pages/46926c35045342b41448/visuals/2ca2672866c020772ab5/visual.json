@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "2ca2672866c020772ab5",
   "position": {
-    "x": 797.5,
-    "y": 715,
+    "x": 810.2893890675241,
+    "y": 717.684887459807,
     "z": 2000,
-    "height": 342.5,
-    "width": 1122.5,
+    "height": 331.83279742765274,
+    "width": 1109.7106109324759,
     "tabOrder": 2000
   },
   "visual": {
@@ -109,27 +109,12 @@
                       "Entity": "measure"
                     }
                   },
-                  "Property": "Total Lead."
+                  "Property": "Total Lead"
                 }
               },
               "queryRef": "measure.Total Lead",
               "nativeQueryRef": "Leads",
               "displayName": "Leads"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "measure"
-                    }
-                  },
-                  "Property": "Campaign Revenue"
-                }
-              },
-              "queryRef": "measure.Campaign Revenue",
-              "nativeQueryRef": "Revenue",
-              "displayName": "Revenue"
             },
             {
               "field": {
@@ -145,6 +130,20 @@
               "queryRef": "measure.total marketing spend",
               "nativeQueryRef": "Spend",
               "displayName": "Spend"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "measure"
+                    }
+                  },
+                  "Property": "Campaign Rev"
+                }
+              },
+              "queryRef": "measure.Campaign Rev",
+              "nativeQueryRef": "Campaign Rev"
             }
           ]
         }

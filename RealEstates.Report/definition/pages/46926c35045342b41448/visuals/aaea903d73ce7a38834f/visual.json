@@ -26,7 +26,7 @@
                   "Property": "Cost per Converted Lead"
                 }
               },
-              "queryRef": "measure.Cost per Converted Lead",
+              "queryRef": "measure.Cost per converted lead.",
               "nativeQueryRef": "Cost per Converted Lead"
             }
           ]

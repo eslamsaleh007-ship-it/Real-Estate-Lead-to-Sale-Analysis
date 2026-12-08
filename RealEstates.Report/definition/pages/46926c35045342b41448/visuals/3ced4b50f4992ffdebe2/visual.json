@@ -23,31 +23,16 @@
                       "Entity": "measure"
                     }
                   },
-                  "Property": "Campaign Revenue"
+                  "Property": "Campaign Rev"
                 }
               },
-              "queryRef": "measure.Campaign Revenue",
-              "nativeQueryRef": "Campaign Revenue"
+              "queryRef": "measure.Campaign Rev",
+              "nativeQueryRef": "Campaign Rev"
             }
           ]
         }
       },
       "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Measure": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "measure"
-                  }
-                },
-                "Property": "Campaign Revenue"
-              }
-            },
-            "direction": "Descending"
-          }
-        ],
         "isDefaultSort": true
       }
     },
